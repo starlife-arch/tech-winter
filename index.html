@@ -165,6 +165,39 @@
       .whatsapp-chooser{right:16px;bottom:80px;left:16px;width:auto}
       .brand-logo{width:70px;height:70px}
     }
+  
+    /* Temporary Christmas experience — isolated from store functionality */
+    .christmas-announcement{background:#123b2a;color:#fff;text-align:center;padding:9px 16px;font-size:13px;font-weight:600;letter-spacing:.2px}
+    .christmas-announcement .christmas-sparkle{color:#f5d36b;margin:0 7px}
+    #christmasSnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1500}
+    .christmas-flake{position:absolute;top:-18px;color:#d8eaff;opacity:.75;animation:christmasFall linear infinite;text-shadow:0 0 5px rgba(255,255,255,.8)}
+    @keyframes christmasFall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
+    .christmas-modal-backdrop{position:fixed;inset:0;z-index:3000;background:rgba(8,20,16,.72);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+    .christmas-modal-backdrop.is-open{display:flex;animation:christmasFade .25s ease both}
+    .christmas-modal{position:relative;width:min(520px,100%);overflow:hidden;border-radius:20px;background:linear-gradient(150deg,#fff 0%,#f7fbf8 100%);box-shadow:0 24px 80px rgba(0,0,0,.32);text-align:center;padding:34px 30px 30px;animation:christmasPop .45s cubic-bezier(.2,.8,.2,1) both}
+    .christmas-modal:before{content:"";position:absolute;inset:0 0 auto;height:7px;background:linear-gradient(90deg,#b92735,#e2bd58,#1c6b47,#b92735)}
+    .christmas-modal-close{position:absolute;right:14px;top:13px;width:36px;height:36px;border:0;border-radius:50%;background:#edf2ee;color:#26352d;font-size:23px;line-height:1;cursor:pointer;z-index:2}
+    .christmas-modal-close:hover{background:#e0e9e2}
+    .christmas-art{height:190px;display:flex;align-items:center;justify-content:center;position:relative;margin:2px 0 12px}
+    .christmas-tree{position:relative;font-size:118px;line-height:1;filter:drop-shadow(0 8px 7px rgba(0,0,0,.12));animation:christmasSway 3.5s ease-in-out infinite;transform-origin:50% 85%}
+    .christmas-tree:after{content:"★";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:35px;color:#e6b93e;text-shadow:0 0 12px rgba(230,185,62,.7);animation:christmasTwinkle 1.4s ease-in-out infinite alternate}
+    .christmas-gift{position:absolute;font-size:38px;bottom:12px;animation:christmasBob 2s ease-in-out infinite}
+    .christmas-gift.left{left:22%;animation-delay:.3s}.christmas-gift.right{right:20%;animation-delay:.8s}
+    .christmas-lights{position:absolute;top:40px;left:50%;transform:translateX(-50%);font-size:18px;letter-spacing:8px;color:#e6b93e;text-shadow:0 0 9px #e6b93e;animation:christmasTwinkle 1s ease-in-out infinite alternate}
+    .christmas-eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:#28734c;margin-bottom:8px}
+    .christmas-modal h2{font-size:clamp(25px,5vw,34px);line-height:1.2;color:#173b2b;margin:0 0 12px}
+    .christmas-modal p{font-size:15px;color:#53635a;margin:0 auto 22px;max-width:390px}
+    .christmas-cta{display:inline-block;border:0;border-radius:9px;background:#0066ff;color:#fff;padding:13px 23px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 5px 14px rgba(0,102,255,.2)}
+    .christmas-cta:hover{background:#0052cc;transform:translateY(-1px)}
+    .christmas-signoff{margin-top:16px;font-size:12px;color:#718078}
+    @keyframes christmasFade{from{opacity:0}to{opacity:1}}
+    @keyframes christmasPop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @keyframes christmasSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+    @keyframes christmasTwinkle{from{opacity:.55;filter:brightness(.9)}to{opacity:1;filter:brightness(1.4)}}
+    @keyframes christmasBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @media(max-width:520px){.christmas-modal{padding:30px 20px 24px}.christmas-art{height:165px}.christmas-tree{font-size:100px}.christmas-gift{font-size:31px}.christmas-announcement{font-size:12px}}
+    @media(prefers-reduced-motion:reduce){#christmasSnow,.christmas-modal,.christmas-tree,.christmas-tree:after,.christmas-gift,.christmas-lights{animation:none!important}.christmas-modal-backdrop.is-open{animation:none}}
+
   </style>
 </head>
 <body>
@@ -179,6 +212,13 @@
     <a href="#" id="callLink"><i class="fas fa-phone-alt"></i> Call Us</a>
     <a href="#" id="whatsappLink"><i class="fab fa-whatsapp"></i> WhatsApp</a>
   </div>
+</div>
+
+
+<div class="christmas-announcement" role="status">
+  <span class="christmas-sparkle" aria-hidden="true">✦</span>
+  Merry Christmas from Winterfell Technologies — thank you for shopping with us!
+  <span class="christmas-sparkle" aria-hidden="true">✦</span>
 </div>
 
 <div class="nav-wrap">
@@ -225,6 +265,25 @@
 <div class="whatsapp-chooser" id="whatsappChooser">
   <button id="waNumber1"><i class="fab fa-whatsapp"></i> WhatsApp 1</button>
   <button id="waNumber2"><i class="fab fa-whatsapp"></i> WhatsApp 2</button>
+</div>
+
+
+<div id="christmasSnow" aria-hidden="true"></div>
+<div id="christmasWelcome" class="christmas-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="christmasTitle" aria-describedby="christmasMessage">
+  <div class="christmas-modal">
+    <button type="button" class="christmas-modal-close" id="christmasClose" aria-label="Close Christmas welcome">&times;</button>
+    <div class="christmas-art" aria-hidden="true">
+      <div class="christmas-lights">✦ · ✧ · ✦ · ✧</div>
+      <div class="christmas-tree">🎄</div>
+      <div class="christmas-gift left">🎁</div>
+      <div class="christmas-gift right">🎁</div>
+    </div>
+    <div class="christmas-eyebrow">Season's greetings</div>
+    <h2 id="christmasTitle">Merry Christmas!</h2>
+    <p id="christmasMessage">Wishing you joy, peace, and a wonderful festive season. Thank you for being part of the Winterfell Technologies family.</p>
+    <button type="button" class="christmas-cta" id="christmasExplore">Explore Our Collections</button>
+    <div class="christmas-signoff">Warm wishes, Winterfell Technologies</div>
+  </div>
 </div>
 
 <div id="lightbox" class="lightbox"><span class="lightbox-close">&times;</span><img id="lightboxImg" src=""></div>
@@ -596,5 +655,74 @@
   function getColorCode(c) { const map={Black:'#000',White:'#fff',Silver:'#c0c0c0',Gold:'#ffd700',Blue:'#0066ff',Red:'#ff0000',Green:'#00aa00',Purple:'#800080',Pink:'#ff69b4',Yellow:'#ffff00',Gray:'#808080'}; return map[c]||'#ccc'; }
   function showRequestForm() { alert('Request form coming soon.'); }
 </script>
+
+<script>
+(function () {
+  const modal = document.getElementById('christmasWelcome');
+  if (!modal) return;
+  const closeButton = document.getElementById('christmasClose');
+  const exploreButton = document.getElementById('christmasExplore');
+  const snow = document.getElementById('christmasSnow');
+  let previousFocus = null;
+
+  function closeChristmasWelcome() {
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    document.removeEventListener('keydown', handleChristmasKeydown);
+    if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+  }
+
+  function handleChristmasKeydown(event) {
+    if (event.key === 'Escape') closeChristmasWelcome();
+    if (event.key === 'Tab') {
+      const focusable = modal.querySelectorAll('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])');
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  }
+
+  function openChristmasWelcome() {
+    previousFocus = document.activeElement;
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleChristmasKeydown);
+    closeButton.focus();
+  }
+
+  closeButton.addEventListener('click', closeChristmasWelcome);
+  modal.addEventListener('click', function (event) {
+    if (event.target === modal) closeChristmasWelcome();
+  });
+  exploreButton.addEventListener('click', function () {
+    closeChristmasWelcome();
+    const collections = document.getElementById('collections');
+    if (collections) collections.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  if (snow && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (let i = 0; i < 30; i++) {
+      const flake = document.createElement('span');
+      flake.className = 'christmas-flake';
+      flake.textContent = i % 3 === 0 ? '✦' : '❄';
+      flake.style.left = (Math.random() * 100) + '%';
+      flake.style.fontSize = (8 + Math.random() * 10) + 'px';
+      flake.style.animationDuration = (9 + Math.random() * 12) + 's';
+      flake.style.animationDelay = (-Math.random() * 18) + 's';
+      flake.style.setProperty('--drift', ((Math.random() * 100) - 50) + 'px');
+      snow.appendChild(flake);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', openChristmasWelcome, { once: true });
+  } else {
+    openChristmasWelcome();
+  }
+})();
+</script>
+
 </body>
 </html>
