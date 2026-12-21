@@ -171,19 +171,24 @@
     .christmas-announcement .christmas-sparkle{color:#f5d36b;margin:0 7px}
     #christmasSnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1500}
     .christmas-flake{position:absolute;top:-18px;color:#d8eaff;opacity:.75;animation:christmasFall linear infinite;text-shadow:0 0 5px rgba(255,255,255,.8)}
+    .christmas-floating-greeting{position:absolute;top:-35px;white-space:nowrap;color:#fff7d6;font-size:12px;font-weight:700;letter-spacing:.4px;text-shadow:0 1px 7px rgba(16,53,37,.9),0 0 10px rgba(255,218,112,.8);opacity:0;animation:christmasGreetingFall 13s linear forwards}
+    @keyframes christmasGreetingFall{0%{transform:translate3d(0,-20px,0) rotate(-4deg);opacity:0}12%{opacity:.9}80%{opacity:.85}100%{transform:translate3d(var(--drift),110vh,0) rotate(4deg);opacity:0}}
     @keyframes christmasFall{to{transform:translate3d(var(--drift),110vh,0) rotate(360deg)}}
     .christmas-modal-backdrop{position:fixed;inset:0;z-index:3000;background:rgba(8,20,16,.72);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
     .christmas-modal-backdrop.is-open{display:flex;animation:christmasFade .25s ease both}
     .christmas-modal{position:relative;width:min(520px,100%);overflow:hidden;border-radius:20px;background:linear-gradient(150deg,#fff 0%,#f7fbf8 100%);box-shadow:0 24px 80px rgba(0,0,0,.32);text-align:center;padding:34px 30px 30px;animation:christmasPop .45s cubic-bezier(.2,.8,.2,1) both}
     .christmas-modal:before{content:"";position:absolute;inset:0 0 auto;height:7px;background:linear-gradient(90deg,#b92735,#e2bd58,#1c6b47,#b92735)}
+    .christmas-modal:after{content:"";position:absolute;inset:9px;border:1px solid rgba(210,170,72,.22);border-radius:14px;pointer-events:none;animation:christmasBorderGlow 3s ease-in-out infinite alternate}
+    @keyframes christmasBorderGlow{from{box-shadow:inset 0 0 8px rgba(225,190,90,.05)}to{box-shadow:inset 0 0 22px rgba(225,190,90,.2)}}
     .christmas-modal-close{position:absolute;right:14px;top:13px;width:36px;height:36px;border:0;border-radius:50%;background:#edf2ee;color:#26352d;font-size:23px;line-height:1;cursor:pointer;z-index:2}
     .christmas-modal-close:hover{background:#e0e9e2}
-    .christmas-art{height:190px;display:flex;align-items:center;justify-content:center;position:relative;margin:2px 0 12px}
-    .christmas-tree{position:relative;font-size:118px;line-height:1;filter:drop-shadow(0 8px 7px rgba(0,0,0,.12));animation:christmasSway 3.5s ease-in-out infinite;transform-origin:50% 85%}
-    .christmas-tree:after{content:"★";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:35px;color:#e6b93e;text-shadow:0 0 12px rgba(230,185,62,.7);animation:christmasTwinkle 1.4s ease-in-out infinite alternate}
-    .christmas-gift{position:absolute;font-size:38px;bottom:12px;animation:christmasBob 2s ease-in-out infinite}
-    .christmas-gift.left{left:22%;animation-delay:.3s}.christmas-gift.right{right:20%;animation-delay:.8s}
-    .christmas-lights{position:absolute;top:40px;left:50%;transform:translateX(-50%);font-size:18px;letter-spacing:8px;color:#e6b93e;text-shadow:0 0 9px #e6b93e;animation:christmasTwinkle 1s ease-in-out infinite alternate}
+    .christmas-art{height:190px;display:flex;align-items:center;justify-content:center;position:relative;margin:2px 0 12px;isolation:isolate}
+    .christmas-illustration{width:min(350px,100%);height:190px;overflow:visible;filter:drop-shadow(0 9px 9px rgba(14,48,32,.16))}
+    .tree-art{transform-origin:180px 170px;animation:christmasSway 3.5s ease-in-out infinite}
+    .gift-art{animation:christmasBob 2.5s ease-in-out infinite}
+    .christmas-glint{position:absolute;width:8px;height:8px;background:#f2cb58;transform:rotate(45deg);box-shadow:0 0 12px 4px rgba(242,203,88,.48);animation:christmasTwinkle 1.5s ease-in-out infinite alternate}
+    .glint-one{top:32px;left:23%}.glint-two{top:65px;right:20%;animation-delay:.5s}.glint-three{bottom:24px;left:35%;animation-delay:1s}
+    .christmas-new-year{margin:-8px 0 18px;color:#a66d13;font-size:15px;font-weight:800;letter-spacing:.4px;text-shadow:0 1px 0 #fff}
     .christmas-eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:#28734c;margin-bottom:8px}
     .christmas-modal h2{font-size:clamp(25px,5vw,34px);line-height:1.2;color:#173b2b;margin:0 0 12px}
     .christmas-modal p{font-size:15px;color:#53635a;margin:0 auto 22px;max-width:390px}
@@ -195,8 +200,8 @@
     @keyframes christmasSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
     @keyframes christmasTwinkle{from{opacity:.55;filter:brightness(.9)}to{opacity:1;filter:brightness(1.4)}}
     @keyframes christmasBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-    @media(max-width:520px){.christmas-modal{padding:30px 20px 24px}.christmas-art{height:165px}.christmas-tree{font-size:100px}.christmas-gift{font-size:31px}.christmas-announcement{font-size:12px}}
-    @media(prefers-reduced-motion:reduce){#christmasSnow,.christmas-modal,.christmas-tree,.christmas-tree:after,.christmas-gift,.christmas-lights{animation:none!important}.christmas-modal-backdrop.is-open{animation:none}}
+    @media(max-width:520px){.christmas-modal{padding:30px 20px 24px}.christmas-art{height:165px}.christmas-illustration{height:165px}.christmas-announcement{font-size:12px}.christmas-new-year{font-size:14px}}
+    @media(prefers-reduced-motion:reduce){#christmasSnow,.christmas-modal,.tree-art,.gift-art,.christmas-glint,.christmas-flake,.christmas-floating-greeting{animation:none!important}.christmas-modal-backdrop.is-open{animation:none}}
 
   </style>
 </head>
@@ -217,7 +222,7 @@
 
 <div class="christmas-announcement" role="status">
   <span class="christmas-sparkle" aria-hidden="true">✦</span>
-  Merry Christmas from Winterfell Technologies — thank you for shopping with us!
+  Merry Christmas from Winterfell Technologies — and a Happy New Year!
   <span class="christmas-sparkle" aria-hidden="true">✦</span>
 </div>
 
@@ -273,14 +278,41 @@
   <div class="christmas-modal">
     <button type="button" class="christmas-modal-close" id="christmasClose" aria-label="Close Christmas welcome">&times;</button>
     <div class="christmas-art" aria-hidden="true">
-      <div class="christmas-lights">✦ · ✧ · ✦ · ✧</div>
-      <div class="christmas-tree">🎄</div>
-      <div class="christmas-gift left">🎁</div>
-      <div class="christmas-gift right">🎁</div>
+      <span class="christmas-glint glint-one"></span>
+      <span class="christmas-glint glint-two"></span>
+      <span class="christmas-glint glint-three"></span>
+      <svg class="christmas-illustration" viewBox="0 0 360 190" role="img" aria-label="Decorated Christmas tree and wrapped gifts">
+        <defs>
+          <linearGradient id="treeGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f9b61"/><stop offset="1" stop-color="#075b39"/></linearGradient>
+          <linearGradient id="goldRibbon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe99a"/><stop offset="1" stop-color="#d69b25"/></linearGradient>
+          <filter id="treeGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g class="tree-art">
+          <path d="M180 15 L188 31 L205 32 L192 44 L196 61 L180 52 L164 61 L168 44 L155 32 L172 31 Z" fill="#f4c84c" stroke="#d49c25" stroke-width="2" filter="url(#treeGlow)"/>
+          <path d="M180 42 L139 94 L154 91 L124 128 L149 123 L116 157 Q180 177 244 157 L211 123 L236 128 L206 91 L221 94 Z" fill="url(#treeGreen)" stroke="#075236" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M171 158 L171 181 L189 181 L189 158" fill="#98602e"/>
+          <g fill="#f4c84c" stroke="#fff1bd" stroke-width="1.5">
+            <circle cx="180" cy="74" r="5"/><circle cx="156" cy="111" r="5"/><circle cx="198" cy="110" r="5"/><circle cx="180" cy="139" r="5"/>
+          </g>
+          <g fill="#d83d43" stroke="#ffd6a0" stroke-width="1.5">
+            <circle cx="180" cy="96" r="5"/><circle cx="165" cy="137" r="5"/><circle cx="207" cy="143" r="5"/>
+          </g>
+          <g fill="#4bb6d1"><circle cx="199" cy="80" r="4"/><circle cx="145" cy="139" r="4"/></g>
+        </g>
+        <g class="gift-art" stroke="#8b2528" stroke-width="2">
+          <rect x="42" y="139" width="63" height="42" rx="4" fill="#c9333e"/>
+          <path d="M68 139 V181 M42 153 H105" stroke="#f8d46b" stroke-width="7"/>
+          <path d="M73 139 C49 124 49 113 61 114 C72 115 73 130 73 139 C75 125 88 111 96 119 C103 129 86 137 73 139Z" fill="url(#goldRibbon)" stroke="#d29b2a"/>
+          <rect x="250" y="148" width="66" height="33" rx="4" fill="#e6ad36"/>
+          <path d="M278 148 V181 M250 160 H316" stroke="#fff0b4" stroke-width="6"/>
+          <path d="M281 148 C258 133 260 123 271 124 C281 125 281 140 281 148 C284 135 297 122 305 130 C311 139 294 146 281 148Z" fill="#c9333e" stroke="#8b2528"/>
+        </g>
+      </svg>
     </div>
     <div class="christmas-eyebrow">Season's greetings</div>
     <h2 id="christmasTitle">Merry Christmas!</h2>
     <p id="christmasMessage">Wishing you joy, peace, and a wonderful festive season. Thank you for being part of the Winterfell Technologies family.</p>
+    <div class="christmas-new-year">✨ Happy New Year! ✨</div>
     <button type="button" class="christmas-cta" id="christmasExplore">Explore Our Collections</button>
     <div class="christmas-signoff">Warm wishes, Winterfell Technologies</div>
   </div>
@@ -714,6 +746,16 @@
       flake.style.setProperty('--drift', ((Math.random() * 100) - 50) + 'px');
       snow.appendChild(flake);
     }
+    const greetings = ['Merry Christmas', 'Happy New Year', 'Season’s Greetings'];
+    greetings.forEach((word, index) => {
+      const greeting = document.createElement('span');
+      greeting.className = 'christmas-floating-greeting';
+      greeting.textContent = word;
+      greeting.style.left = (18 + index * 29) + '%';
+      greeting.style.animationDelay = (index * 5.5) + 's';
+      greeting.style.setProperty('--drift', ((index % 2 ? 34 : -28)) + 'px');
+      snow.appendChild(greeting);
+    });
   }
 
   if (document.readyState === 'loading') {
