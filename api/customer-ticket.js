@@ -2,6 +2,17 @@ const crypto = require('crypto');
 const { admin, db, sendEmail, adminEmails, ticketReplyEmail } = require('./_lib');
 
 const hash = value => crypto.createHash('sha256').update(String(value || '')).digest('hex');
+const realTimeISO = value => {
+  if (!value) return null;
+  if (typeof value.toDate === 'function') return value.toDate().toISOString();
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === 'object') {
+    const seconds = Number(value.seconds ?? value._seconds);
+    if (Number.isFinite(seconds)) return new Date(seconds * 1000 + Math.floor(Number(value.nanoseconds ?? value._nanoseconds ?? 0) / 1e6)).toISOString();
+  }
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+};
 module.exports = async (req,res) => {
   if(req.method!=='POST') return res.status(405).json({error:'POST only'});
   try {
@@ -16,8 +27,8 @@ module.exports = async (req,res) => {
     const doc=q.docs[0],ticket=doc.data();
     if(!ticket.accessTokenHash||hash(accessToken)!==ticket.accessTokenHash) return res.status(403).json({error:'This ticket link is invalid. Please use the secure link in your email.'});
     if(action==='read') {
-      const initial=ticket.message?{sender:'customer',name:ticket.name,message:ticket.message,createdAt:ticket.createdAt?.toDate?ticket.createdAt.toDate().toISOString():ticket.createdAt}:null;
-      const stored=Array.isArray(ticket.messages)?ticket.messages:[];
+      const initial=ticket.message?{sender:'customer',name:ticket.name,message:ticket.message,createdAt:realTimeISO(ticket.createdAt)||realTimeISO(ticket.createdAt?.toDate?.())}:null;
+      const stored=(Array.isArray(ticket.messages)?ticket.messages:[]).map(m=>({...m,createdAt:realTimeISO(m.createdAt)||realTimeISO(m.timestamp)||null}));
       const hasInitial=initial&&stored.some(m=>m.sender==='customer'&&m.message===initial.message);
       const messages=stored.length?(initial&&!hasInitial?[initial,...stored]:stored):(initial?[initial,...(ticket.replies||[]).map(x=>({...x,sender:'admin'}))]:[]);
       return res.status(200).json({ok:true,ticket:{ticketNumber:ticket.ticketNumber,status:ticket.status||'open',name:ticket.name,messages}});
