@@ -817,7 +817,7 @@
   }
 
     // Back button support: tabs and modals
-    const OVH = makeOverlayHistory(['productModal','slideModal','collectionModal','deleteModal'].map(id => ({ el: document.getElementById(id), cls: 'open' })));
+    const OVH = makeOverlayHistory(['productModal','slideModal','collectionModal','deleteModal','adminTicketChat'].map(id => ({ el: document.getElementById(id), cls: 'open' })));
     let restoringTab = false;
     const origSwitch = window.switchTab;
     window.switchTab = function (tab) {
