@@ -1043,7 +1043,7 @@
   const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}};
   const save=list=>localStorage.setItem(KEY,JSON.stringify(list));
-  function show(open){panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));if(open)renderSavedTickets();}
+  function show(open){panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));if(open){renderSavedTickets();startSavedTicketPolling();}else if(savedPollTimer){clearInterval(savedPollTimer);savedPollTimer=null;}}
   launcher.addEventListener('click',()=>show(!panel.classList.contains('open')));
   close.addEventListener('click',()=>show(false));
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open')){if(activeTicket)closeChat();else show(false)}});
@@ -1072,7 +1072,25 @@
     thread.innerHTML=(messages||[]).map(m=>'<div class="customer-chat-bubble '+(m.sender==='admin'?'admin':'')+'"><small>'+safe(m.sender==='admin'?(m.adminName||'Winterfell Support'):(m.name||'You'))+' · '+safe(m.createdAt||'')+'</small>'+safe(m.message||'')+'</div>').join('');
     thread.scrollTop=thread.scrollHeight;
   }
-  let chatPollTimer=null,chatPollBusy=false;
+  let chatPollTimer=null,chatPollBusy=false,savedPollTimer=null,savedPollBusy=false;
+  async function refreshSavedTicketSummaries(){
+    if(savedPollBusy||activeTicket||!panel.classList.contains('open'))return;
+    const current=saved();if(!current.length)return;
+    savedPollBusy=true;
+    try{
+      const results=await Promise.all(current.map(async t=>{
+        try{const d=await api('read',t);const messages=d.ticket.messages||[];const last=messages[messages.length-1];return {...t,status:d.ticket.status||t.status,preview:last?.message||t.preview,lastSender:last?.sender||t.lastSender};}
+        catch{return t;}
+      }));
+      save(results);
+      if(document.getElementById('supportMessagesView').classList.contains('active'))renderSavedTickets();
+    }finally{savedPollBusy=false;}
+  }
+  function startSavedTicketPolling(){
+    if(savedPollTimer)return;
+    refreshSavedTicketSummaries();
+    savedPollTimer=setInterval(refreshSavedTicketSummaries,3500);
+  }
   async function refreshActiveChat(){
     if(!activeTicket||chatPollBusy)return;
     chatPollBusy=true;
