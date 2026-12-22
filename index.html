@@ -260,6 +260,8 @@
     @media(max-width:560px){.rq-grid{grid-template-columns:1fr}.rq-box{padding:20px 16px}}
   
     .support-launcher{position:fixed;right:22px;bottom:22px;z-index:4200;border:0;border-radius:999px;background:#126b45;color:#fff;padding:14px 19px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:pointer;display:flex;align-items:center;gap:9px}
+    .support-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#e32636;color:#fff;font-size:11px;line-height:1;font-weight:800;box-shadow:0 0 0 2px #126b45}
+    .support-unread-badge[hidden]{display:none}
     .support-panel{position:fixed;right:22px;bottom:86px;z-index:4201;width:min(390px,calc(100vw - 28px));max-height:min(650px,calc(100vh - 115px));overflow:auto;background:#fff;border:1px solid #ddd;border-radius:16px;box-shadow:0 18px 55px rgba(0,0,0,.25);display:none}
     .support-panel.open{display:block}.support-head{background:#1a1a1a;color:#fff;padding:17px 19px;display:flex;align-items:center;justify-content:space-between}
     .support-head button{border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer}
@@ -387,7 +389,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <div id="supportWidget">
-  <button type="button" class="support-launcher" id="supportLauncher" aria-expanded="false" aria-controls="supportPanel"><i class="fas fa-comments"></i> Message us</button>
+  <button type="button" class="support-launcher" id="supportLauncher" aria-expanded="false" aria-controls="supportPanel"><i class="fas fa-comments"></i> Message us <span class="support-unread-badge" id="supportUnreadBadge" aria-live="polite" aria-label="0 unread messages" hidden>0</span></button>
   <section class="support-panel" id="supportPanel" aria-label="Contact Winterfell support">
     <div class="support-head"><div><strong>Winterfell Support</strong><div style="font-size:12px;color:#ddd;margin-top:3px">Messages and support tickets</div></div><button type="button" id="supportClose" aria-label="Close messaging">×</button></div>
     <div class="support-tabs" id="supportTabs"><button type="button" class="active" data-support-tab="send">Send us a message</button><button type="button" data-support-tab="messages">Messages <span id="customerTicketCount"></span></button></div>
@@ -1039,10 +1041,15 @@
   const form=document.getElementById('supportForm'),feedback=document.getElementById('supportFeedback'),send=document.getElementById('supportSend');
   if(!panel||!launcher||!form)return;
   const KEY='winterfellCustomerTickets';
+  const UNREAD_BADGE=document.getElementById('supportUnreadBadge');
   let activeTicket=null;
   const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}};
   const save=list=>localStorage.setItem(KEY,JSON.stringify(list));
+  const messageSignature=m=>String(m?.id||'')+'|'+String(m?.createdAt||'')+'|'+String(m?.message||'');
+  function unreadForTicket(t){const admins=(t.messages||[]).filter(m=>m.sender==='admin');if(!admins.length)return 0;const marker=t.lastReadAdminSignature||'';if(!marker)return admins.length;const index=admins.findIndex(m=>messageSignature(m)===marker);return index<0?admins.length:Math.max(0,admins.length-index-1);}
+  function updateUnreadBadge(){const total=saved().reduce((n,t)=>n+unreadForTicket(t),0);if(UNREAD_BADGE){UNREAD_BADGE.textContent=total>99?'99+':String(total);UNREAD_BADGE.hidden=total===0;UNREAD_BADGE.setAttribute('aria-label',total+' unread '+(total===1?'message':'messages'));}launcher.setAttribute('aria-label',total+' unread messages. Message us');}
+  function markTicketRead(ticketNumber,messages){const admins=(messages||[]).filter(m=>m.sender==='admin');if(!admins.length)return;const marker=messageSignature(admins[admins.length-1]);const list=saved().map(t=>t.ticketNumber===ticketNumber?{...t,lastReadAdminSignature:marker,messages:messages}:t);save(list);updateUnreadBadge();}
   function show(open){panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));if(open){renderSavedTickets();startSavedTicketPolling();}else if(savedPollTimer){clearInterval(savedPollTimer);savedPollTimer=null;}}
   launcher.addEventListener('click',()=>show(!panel.classList.contains('open')));
   close.addEventListener('click',()=>show(false));
@@ -1074,16 +1081,16 @@
   }
   let chatPollTimer=null,chatPollBusy=false,savedPollTimer=null,savedPollBusy=false;
   async function refreshSavedTicketSummaries(){
-    if(savedPollBusy||activeTicket||!panel.classList.contains('open'))return;
+    if(savedPollBusy||activeTicket)return;
     const current=saved();if(!current.length)return;
     savedPollBusy=true;
     try{
       const results=await Promise.all(current.map(async t=>{
-        try{const d=await api('read',t);const messages=d.ticket.messages||[];const last=messages[messages.length-1];return {...t,status:d.ticket.status||t.status,preview:last?.message||t.preview,lastSender:last?.sender||t.lastSender};}
+        try{const d=await api('read',t);const messages=d.ticket.messages||[];const last=messages[messages.length-1];return {...t,...d.ticket,status:d.ticket.status||t.status,preview:last?.message||t.preview,lastSender:last?.sender||t.lastSender};}
         catch{return t;}
       }));
-      save(results);
-      if(document.getElementById('supportMessagesView').classList.contains('active'))renderSavedTickets();
+      save(results);updateUnreadBadge();
+      if(panel.classList.contains('open')&&document.getElementById('supportMessagesView').classList.contains('active'))renderSavedTickets();
     }finally{savedPollBusy=false;}
   }
   function startSavedTicketPolling(){
@@ -1091,6 +1098,9 @@
     refreshSavedTicketSummaries();
     savedPollTimer=setInterval(refreshSavedTicketSummaries,3500);
   }
+  // Keep the floating badge current even while the support panel is closed.
+  startSavedTicketPolling();
+  updateUnreadBadge();
   async function refreshActiveChat(){
     if(!activeTicket||chatPollBusy)return;
     chatPollBusy=true;
@@ -1102,8 +1112,11 @@
       activeTicket=latest;
       if(before!==after||!document.getElementById('customerTicketChat').classList.contains('open'))renderChat(latest,d.ticket.messages);
       document.getElementById('customerChatStatus').textContent='Status: '+(latest.status||'open')+' · Live updates on';
-      const list=saved().map(x=>x.ticketNumber===latest.ticketNumber?{...x,preview:(d.ticket.messages||[]).slice(-1)[0]?.message||x.preview,status:latest.status}:x);
+      const messages=d.ticket.messages||[];
+      const list=saved().map(x=>x.ticketNumber===latest.ticketNumber?{...x,...latest,messages,preview:messages.slice(-1)[0]?.message||x.preview,status:latest.status}:x);
       save(list);
+      // A conversation currently open on screen is considered read as new replies arrive.
+      markTicketRead(latest.ticketNumber,messages);
     }catch(e){console.warn('Ticket live update:',e.message);}
     finally{chatPollBusy=false;}
   }
