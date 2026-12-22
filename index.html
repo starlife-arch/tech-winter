@@ -1072,11 +1072,21 @@
     const r=await fetch('/api/customer-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action,ticketNumber:ticket.ticketNumber,accessToken:ticket.accessToken,message})});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Could not load ticket');return d;
   }
+  function formatMessageTime(value){
+    if(!value)return 'Time unavailable';
+    let date;
+    if(typeof value==='object'&&value!==null){const seconds=Number(value.seconds??value._seconds);date=Number.isFinite(seconds)?new Date(seconds*1000):new Date(NaN);}
+    else date=new Date(value);
+    if(Number.isNaN(date.getTime()))return 'Time unavailable';
+    return new Intl.DateTimeFormat('en-KE',{timeZone:'Africa/Nairobi',year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}).format(date)+' EAT';
+  }
   function renderChat(t,messages){
-    document.getElementById('customerChatNumber').textContent=t.ticketNumber;
+    if(!t)return;
+    document.getElementById('customerChatNumber').textContent=t.ticketNumber||'Support ticket';
     document.getElementById('customerChatStatus').textContent='Status: '+(t.status||'open');
     const thread=document.getElementById('customerChatThread');
-    thread.innerHTML=(messages||[]).map(m=>'<div class="customer-chat-bubble '+(m.sender==='admin'?'admin':'')+'"><small>'+safe(m.sender==='admin'?(m.adminName||'Winterfell Support'):(m.name||'You'))+' · '+safe(m.createdAt||'')+'</small>'+safe(m.message||'')+'</div>').join('');
+    const list=Array.isArray(messages)?messages:[];
+    thread.innerHTML=list.map(m=>'<div class="customer-chat-bubble '+(m.sender==='admin'?'admin':'')+'"><small>'+safe(m.sender==='admin'?(m.adminName||'Winterfell Support'):(m.name||'You'))+' · '+safe(formatMessageTime(m.createdAt||m.timestamp))+'</small>'+safe(m.message||'')+'</div>').join('')||'<p class="support-note">No messages are available in this ticket yet.</p>';
     thread.scrollTop=thread.scrollHeight;
   }
   let chatPollTimer=null,chatPollBusy=false,savedPollTimer=null,savedPollBusy=false;
@@ -1086,7 +1096,7 @@
     savedPollBusy=true;
     try{
       const results=await Promise.all(current.map(async t=>{
-        try{const d=await api('read',t);const messages=d.ticket.messages||[];const last=messages[messages.length-1];return {...t,...d.ticket,status:d.ticket.status||t.status,preview:last?.message||t.preview,lastSender:last?.sender||t.lastSender};}
+        try{const d=await api('read',t);if(!d?.ticket||!Array.isArray(d.ticket.messages))return t;const messages=d.ticket.messages;const last=messages[messages.length-1];return {...t,...d.ticket,status:d.ticket.status||t.status,messages,preview:last?.message||t.preview,lastSender:last?.sender||t.lastSender};}
         catch{return t;}
       }));
       save(results);updateUnreadBadge();
@@ -1106,13 +1116,16 @@
     chatPollBusy=true;
     try{
       const d=await api('read',activeTicket);
+      if(!d||!d.ticket||!Array.isArray(d.ticket.messages)){
+        throw new Error(d?.error||'The ticket service returned an empty conversation. Please retry in a moment.');
+      }
       const latest={...activeTicket,...d.ticket};
       const before=JSON.stringify(activeTicket.messages||[]);
-      const after=JSON.stringify(d.ticket.messages||[]);
+      const after=JSON.stringify(d.ticket.messages);
       activeTicket=latest;
       if(before!==after||!document.getElementById('customerTicketChat').classList.contains('open'))renderChat(latest,d.ticket.messages);
       document.getElementById('customerChatStatus').textContent='Status: '+(latest.status||'open')+' · Live updates on';
-      const messages=d.ticket.messages||[];
+      const messages=d.ticket.messages;
       const list=saved().map(x=>x.ticketNumber===latest.ticketNumber?{...x,...latest,messages,preview:messages.slice(-1)[0]?.message||x.preview,status:latest.status}:x);
       save(list);
       // A conversation currently open on screen is considered read as new replies arrive.
