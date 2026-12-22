@@ -113,7 +113,7 @@
 </head>
 <body>
 <div id="adminLoadingScreen"><div class="spinner"></div><p>Connecting to database...</p></div>
-<div id="loginScreen"><div class="login-box"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg"><h2>Admin Panel</h2><p style="color:#666;font-size:13px;margin-bottom:16px;">Winterfell Technologies</p><input type="email" id="loginEmail" placeholder="Admin email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:14px;font-family:inherit;outline:none;"><div class="pw-wrap"><input type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:12px 44px 12px 12px;border:1px solid #ddd;border-radius:8px;margin-bottom:0;font-size:14px;font-family:inherit;outline:none;"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" onclick="togglePw()"><i class="fas fa-eye"></i></button></div><button class="login-btn" onclick="doLogin()">Sign In</button><p id="loginError" style="color:red;display:none;margin-top:10px;font-size:13px;"></p></div></div>
+<div id="loginScreen"><div class="login-box"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg"><h2>Admin Panel</h2><p style="color:#666;font-size:13px;margin-bottom:16px;">Winterfell Technologies</p><input type="email" id="loginEmail" placeholder="Admin email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:14px;font-family:inherit;outline:none;"><div class="pw-wrap"><input type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:12px 44px 12px 12px;border:1px solid #ddd;border-radius:8px;margin-bottom:0;font-size:14px;font-family:inherit;outline:none;"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" onclick="togglePw()"><i class="fas fa-eye"></i></button></div><button class="login-btn" onclick="doLogin()">Sign In</button><p style="margin-top:14px"><a href="#" onclick="toggleForgot(true);return false" style="color:#0066ff;font-size:13px">Forgot password?</a></p><div id="forgotBox" style="display:none;margin-top:14px;text-align:left"><p style="font-size:13px;color:#555;margin-bottom:10px">Enter your admin email and we will send you a reset link.</p><input type="email" id="forgotEmail" placeholder="Admin email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px;font-size:14px;font-family:inherit"><button class="login-btn" id="forgotBtn" onclick="sendReset()">Send reset link</button><p id="forgotMsg" style="font-size:13px;margin-top:10px;display:none"></p><p style="margin-top:10px;text-align:center"><a href="#" onclick="toggleForgot(false);return false" style="color:#666;font-size:13px">Back to sign in</a></p></div><p id="loginError" style="color:red;display:none;margin-top:10px;font-size:13px;"></p></div></div>
 
 <div class="admin-topbar"><div class="admin-topbar-left"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg"><span>WINTERFELL<span style="color:#ff3333">TECH</span></span><small>ADMIN</small></div><div><a href="index.html" target="_blank" style="color:rgba(255,255,255,0.7);margin-right:16px;"><i class="fas fa-external-link-alt"></i> View Store</a><button class="logout-btn" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button></div></div>
 
@@ -129,7 +129,7 @@
   <div id="tab-slides" class="tab-panel"><div class="page-header"><div><h2>Hero Slides</h2></div><button class="btn btn-blue" onclick="openAddSlide()"><i class="fas fa-plus"></i> Add Slide</button></div><div class="slides-list" id="slidesList"></div></div>
   <div id="tab-collections" class="tab-panel"><div class="page-header"><div><h2>Collections</h2></div></div><div class="collections-list" id="collectionsList"></div></div>
   <div id="tab-business" class="tab-panel"><div class="page-header"><div><h2>Business Information</h2></div></div><div class="form-grid" style="max-width:600px;"><div class="form-group full"><label>WhatsApp Number 1 (Primary)</label><input type="tel" id="whatsapp1"></div><div class="form-group full"><label>WhatsApp Number 2 (Secondary)</label><input type="tel" id="whatsapp2"></div><div class="form-group full"><label>Call/Orders Phone Number</label><input type="tel" id="phoneNumber"></div><div class="form-group full"><label>Designer Credit (Footer)</label><input type="text" id="designerCredit"></div><button class="btn btn-blue" onclick="saveBusinessInfo()"><i class="fas fa-save"></i> Save Business Info</button></div></div></div>
-  <div id="tab-requests" class="tab-panel"><div class="page-header"><div><h2>Product Requests</h2><p style="color:#777;font-size:13px">Requests customers send from the store's "Request a Product" form.</p></div><button class="btn btn-outline" onclick="refreshRequests()"><i class="fas fa-rotate"></i> Refresh</button></div><div class="req-filters" id="reqFilters"></div><div class="req-list" id="reqList"></div></div>
+  <div id="tab-requests" class="tab-panel"><div class="page-header"><div><h2>Product Requests</h2><p style="color:#777;font-size:13px">Requests customers send from the store's "Request a Product" form.</p></div><button class="btn btn-outline" onclick="refreshRequests()"><i class="fas fa-rotate"></i> Refresh</button></div><label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px;color:#555"><input type="checkbox" id="emailOnStatus" checked> Email the customer when I change a status</label><div class="req-filters" id="reqFilters"></div><div class="req-list" id="reqList"></div></div>
 </div>
 
 <!-- Product Modal -->
@@ -190,7 +190,8 @@
     async function initFirebase() {
       const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
       const { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
-      app = initializeApp(firebaseConfig);
+      const { getApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+      app = getApp('auth');
       db = getFirestore(app);
       window.db = db;
       window.collection = collection;
@@ -612,6 +613,20 @@
       const btn = document.querySelector(`.admin-tab[onclick*="'${tab}'"]`); if(btn) btn.classList.add('active');
     };
 
+    window.toggleForgot = function(show) {
+      document.getElementById('forgotBox').style.display = show ? 'block' : 'none';
+      if(show) { document.getElementById('forgotEmail').value = document.getElementById('loginEmail').value; document.getElementById('forgotMsg').style.display = 'none'; }
+    };
+    window.sendReset = async function() {
+      const email = document.getElementById('forgotEmail').value.trim(), msg = document.getElementById('forgotMsg'), btn = document.getElementById('forgotBtn');
+      msg.style.display = 'block';
+      if(!/^\S+@\S+\.\S+$/.test(email)) { msg.style.color = 'red'; msg.textContent = 'Enter a valid email address.'; return; }
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try { await fetch('/api/forgot-password', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ email }) }); } catch(e) {}
+      msg.style.color = '#10803f'; msg.textContent = 'If that is the admin email, a reset link is on its way. Check your inbox and spam folder.';
+      btn.disabled = false; btn.textContent = 'Send reset link';
+    };
+
     window.togglePw = function() {
       const i = document.getElementById('loginPassword'), b = document.getElementById('pwEye');
       const show = i.type === 'password'; i.type = show ? 'text' : 'password';
@@ -653,7 +668,16 @@
       }).join('');
     }
     window.setReqStatus = async function(id, status) {
-      try { await updateDoc(doc(db,'requests',id), { status }); const r = allRequests.find(x=>x._docId===id); if(r) r.status = status; renderRequests(); showToast('Status updated','success'); }
+      try { await updateDoc(doc(db,'requests',id), { status }); const r = allRequests.find(x=>x._docId===id); if(r) r.status = status; renderRequests();
+        if(document.getElementById('emailOnStatus').checked) {
+          if(!r || !r.email) { showToast('Status updated (customer left no email)','success'); return; }
+          try {
+            const token = await window._adminAuth.currentUser.getIdToken();
+            const resp = await fetch('/api/notify-status', { method:'POST', headers:{'content-type':'application/json', authorization:'Bearer '+token}, body: JSON.stringify({ id }) });
+            const j = await resp.json().catch(()=>({}));
+            showToast(resp.ok && j.emailed ? 'Status updated and customer emailed' : 'Status updated, but the email failed: '+(j.error||'unknown error'), resp.ok && j.emailed ? 'success' : 'error');
+          } catch(e) { showToast('Status updated, but the email failed','error'); }
+        } else showToast('Status updated','success'); }
       catch(e) { showToast('Could not update: '+e.message,'error'); }
     };
     window.deleteReq = async function(btn, id) {
@@ -674,6 +698,7 @@
         let authApp; try { authApp = ia(firebaseConfig, 'auth'); } catch(e) { authApp = getApp('auth'); }
         const auth = getAuth(authApp);
         await signInWithEmailAndPassword(auth, email, pw);
+        window._adminAuth = auth;
         document.getElementById('loginScreen').style.display = 'none';
         await initFirebase();
       } catch(err) {
