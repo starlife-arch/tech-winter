@@ -299,6 +299,43 @@
       .customer-chat-compose{padding:10px}
     }
 
+
+    /* Desktop fix: keep the support header visible and let the send form scroll. */
+    @media(min-width:561px){
+      .support-panel.open:not(.chat-open){
+        display:flex;
+        flex-direction:column;
+        height:min(650px,calc(100vh - 115px));
+        max-height:calc(100vh - 115px);
+        overflow:hidden;
+      }
+      .support-panel.open:not(.chat-open) .support-head,
+      .support-panel.open:not(.chat-open) .support-tabs{flex:0 0 auto}
+      .support-panel.open:not(.chat-open) .support-view.active{
+        display:block;
+        flex:1 1 auto;
+        min-height:0;
+        overflow-y:auto;
+        overflow-x:hidden;
+        -webkit-overflow-scrolling:touch;
+        overscroll-behavior:contain;
+      }
+      .support-panel.open:not(.chat-open) #supportSendView{
+        scrollbar-gutter:stable;
+        padding-bottom:24px;
+      }
+      .support-panel.open:not(.chat-open) #supportMessage{
+        display:block;
+        min-height:120px;
+        max-height:240px;
+        overflow-y:auto;
+        resize:vertical;
+      }
+      .support-panel.open:not(.chat-open) #supportForm{
+        padding-bottom:4px;
+      }
+    }
+
 </style>
 </head>
 <body>
