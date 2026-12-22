@@ -1130,7 +1130,7 @@
       save(list);
       // A conversation currently open on screen is considered read as new replies arrive.
       markTicketRead(latest.ticketNumber,messages);
-    }catch(e){console.warn('Ticket live update:',e.message);}
+    }catch(e){console.warn('Ticket live update:',e.message);const status=document.getElementById('customerChatStatus');if(status)status.textContent='Messages could not be refreshed. Retrying automatically…';}
     finally{chatPollBusy=false;}
   }
   async function openChat(t){
