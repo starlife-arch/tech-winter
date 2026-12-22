@@ -14,13 +14,13 @@ module.exports = async (req, res) => {
     const adminName = String((req.body && req.body.adminName) || '').trim().slice(0,100);
     const message = String((req.body && req.body.message) || '').trim().slice(0,5000);
     if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !adminName || !message) return res.status(400).json({ error: 'Ticket, admin name and reply are required' });
-    const ref = db().collection('tickets').doc(id);
+    const ref = store.collection('tickets').doc(id);
     const snap = await ref.get();
     if (!snap.exists) return res.status(404).json({ error: 'Ticket not found' });
     const ticket = snap.data();
     if (!ticket.email) return res.status(400).json({ error: 'Customer email is missing' });
-    const reply = { adminName, message, adminEmail: String(user.email || ''), createdAt: new Date().toISOString() };
-    await ref.update({ replies: admin.firestore.FieldValue.arrayUnion(reply), lastRepliedAt: admin.firestore.FieldValue.serverTimestamp(), status: 'replied' });
+    const reply = { sender:'admin', adminName, message, adminEmail: String(user.email || ''), createdAt: new Date().toISOString() };
+    await ref.update({ replies: admin.firestore.FieldValue.arrayUnion(reply), messages: admin.firestore.FieldValue.arrayUnion(reply), lastRepliedAt: admin.firestore.FieldValue.serverTimestamp(), status: 'replied' });
     await sendEmail({ to: ticket.email, toName: ticket.name, ...ticketReplyEmail(ticket, reply) });
     return res.status(200).json({ ok: true, emailed: true });
   } catch (e) { console.error(e); return res.status(500).json({ error: 'Could not save or email the reply' }); }
