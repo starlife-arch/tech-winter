@@ -701,6 +701,7 @@
         window._adminAuth = auth;
         document.getElementById('loginScreen').style.display = 'none';
         await initFirebase();
+        if (window.__adminRoute) window.__adminRoute();
       } catch(err) {
         const msgs = {'auth/user-not-found':'No account found.','auth/wrong-password':'Incorrect password.','auth/invalid-credential':'Incorrect email or password.','auth/invalid-email':'Enter a valid email.','auth/too-many-requests':'Too many attempts. Try later.'};
         errEl.textContent = msgs[err.code] || ('Error: ' + err.message);
@@ -713,6 +714,48 @@
 
     console.log('Admin script ready');
   })();
+
+  // Overlays (cart, forms, modals) close with the browser Back button / swipe instead of leaving the site.
+  function makeOverlayHistory(list) {
+    let skip = false;
+    const items = list.filter(i => i.el).map(i => ({ ...i, was: i.el.classList.contains(i.cls), pushed: false }));
+    const isOpen = i => i.el.classList.contains(i.cls);
+    items.forEach(it => new MutationObserver(() => {
+      const now = isOpen(it);
+      if (now && !it.was) { history.pushState({ ov: 1 }, '', location.href); it.pushed = true; }
+      else if (!now && it.was && it.pushed) { it.pushed = false; skip = true; history.back(); }
+      it.was = now;
+    }).observe(it.el, { attributes: true, attributeFilter: ['class'] }));
+    return {
+      handlePop() {
+        if (skip) { skip = false; return true; }
+        let closed = false;
+        items.forEach(it => { if (isOpen(it)) { it.pushed = false; it.el.classList.remove(it.cls); it.was = false; closed = true; } });
+        return closed;
+      },
+      reset() { items.forEach(it => it.pushed = false); }
+    };
+  }
+
+    // Back button support: tabs and modals
+    const OVH = makeOverlayHistory(['productModal','slideModal','collectionModal','deleteModal'].map(id => ({ el: document.getElementById(id), cls: 'open' })));
+    let restoringTab = false;
+    const origSwitch = window.switchTab;
+    window.switchTab = function (tab) {
+      origSwitch(tab);
+      if (restoringTab) return;
+      const hash = tab === 'products' ? '' : '#' + tab;
+      if ((location.hash || '') === hash) return;
+      const url = hash || (location.pathname + location.search);
+      if (history.state && history.state.ov) { history.replaceState(null, '', url); OVH.reset(); } else history.pushState(null, '', url);
+    };
+    function adminRoute() {
+      const tab = (location.hash || '').slice(1) || 'products';
+      if (!document.getElementById('tab-' + tab)) return;
+      restoringTab = true; try { window.switchTab(tab); } finally { restoringTab = false; }
+    }
+    window.__adminRoute = adminRoute;
+    window.addEventListener('popstate', () => { if (OVH.handlePop()) return; adminRoute(); });
 </script>
 </body>
 </html>
