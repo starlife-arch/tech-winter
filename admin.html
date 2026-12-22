@@ -111,7 +111,20 @@
     .req-actions .del{color:#ff3333;margin-left:auto}.req-actions .del.confirm{background:#ff3333;color:#fff;border-color:#ff3333}
     .tab-count{background:#ff3333;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;display:none}
     .req-empty{text-align:center;color:#888;padding:48px 0}
-  </style>
+  
+    .ticket-admin-identity{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px 15px;margin-bottom:15px;flex-wrap:wrap}
+    .ticket-admin-identity label{font-weight:700;font-size:13px}.ticket-admin-identity input{padding:10px 12px;border:1px solid #d0d5dd;border-radius:8px;min-width:220px}
+    .ticket-row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:10px;cursor:pointer}
+    .ticket-row:hover{border-color:#157347;box-shadow:0 4px 16px #0000000c}.ticket-row strong{display:block;color:#1d2939}.ticket-row small{display:block;color:#667085;margin-top:5px}.ticket-row-preview{color:#475467;font-size:13px;margin-top:8px;max-width:650px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ticket-chat-overlay{display:none;position:fixed;inset:0;background:#10182899;z-index:9999;align-items:center;justify-content:center;padding:16px}.ticket-chat-overlay.open{display:flex}
+    .ticket-chat-modal{width:min(720px,100%);height:min(760px,calc(100vh - 32px));background:#fff;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px #0004}
+    .ticket-chat-top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#171717;color:#fff}.ticket-chat-top small{display:block;color:#d0d5dd;margin-top:4px}.ticket-chat-top button{background:none;border:0;color:#fff;font-size:28px;cursor:pointer}
+    .ticket-chat-thread{padding:18px;overflow:auto;flex:1;background:#f8fafc;display:flex;flex-direction:column;gap:12px}
+    .ticket-chat-bubble{max-width:82%;padding:11px 14px;border-radius:14px;background:#fff;border:1px solid #e4e7ec;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.ticket-chat-bubble.admin{align-self:flex-end;background:#e9f7ef;border-color:#b7e4c7}.ticket-chat-bubble small{display:block;color:#667085;font-size:11px;margin-bottom:5px}
+    .ticket-chat-compose{display:flex;gap:10px;padding:14px;border-top:1px solid #eaecf0}.ticket-chat-compose textarea{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:10px;padding:11px;font:inherit;resize:vertical}
+    @media(max-width:600px){.ticket-chat-overlay{padding:0}.ticket-chat-modal{width:100%;height:100%;max-height:100vh;border-radius:0}.ticket-row-preview{max-width:210px}.ticket-chat-bubble{max-width:92%}.ticket-chat-compose{padding:10px;align-items:flex-end}}
+
+</style>
 </head>
 <body>
 <div id="adminLoadingScreen"><div class="spinner"></div><p>Connecting to database...</p></div>
@@ -131,7 +144,11 @@
   <div id="tab-slides" class="tab-panel"><div class="page-header"><div><h2>Hero Slides</h2></div><button class="btn btn-blue" onclick="openAddSlide()"><i class="fas fa-plus"></i> Add Slide</button></div><div class="slides-list" id="slidesList"></div></div>
   <div id="tab-collections" class="tab-panel"><div class="page-header"><div><h2>Collections</h2></div></div><div class="collections-list" id="collectionsList"></div></div>
   <div id="tab-business" class="tab-panel"><div class="page-header"><div><h2>Business Information</h2></div></div><div class="form-grid" style="max-width:600px;"><div class="form-group full"><label>WhatsApp Number 1 (Primary)</label><input type="tel" id="whatsapp1"></div><div class="form-group full"><label>WhatsApp Number 2 (Secondary)</label><input type="tel" id="whatsapp2"></div><div class="form-group full"><label>Call/Orders Phone Number</label><input type="tel" id="phoneNumber"></div><div class="form-group full"><label>Designer Credit (Footer)</label><input type="text" id="designerCredit"></div><button class="btn btn-blue" onclick="saveBusinessInfo()"><i class="fas fa-save"></i> Save Business Info</button></div></div></div>
-  <div id="tab-tickets" class="tab-panel"><div class="page-header"><div><h2>Customer Messages</h2><p style="color:#777;font-size:13px">Website messages and replies. Replies are emailed to customers.</p></div><button class="btn btn-outline" onclick="refreshTickets()"><i class="fas fa-rotate"></i> Refresh</button></div><div class="req-list" id="ticketList"></div></div>
+  <div id="tab-tickets" class="tab-panel">
+    <div class="page-header"><div><h2>Customer Messages</h2><p style="color:#777;font-size:13px">Open a ticket to view the conversation and reply.</p></div><button class="btn btn-outline" onclick="refreshTickets()"><i class="fas fa-rotate"></i> Refresh</button></div>
+    <div class="ticket-admin-identity"><label for="ticketAdminIdentity">Your name (set once for this browser)</label><input id="ticketAdminIdentity" maxlength="100" placeholder="Enter your display name"></div>
+    <div class="req-list" id="ticketList"></div>
+  </div>
   <div id="tab-requests" class="tab-panel"><div class="page-header"><div><h2>Product Requests</h2><p style="color:#777;font-size:13px">Requests customers send from the store's "Request a Product" form.</p></div><button class="btn btn-outline" onclick="refreshRequests()"><i class="fas fa-rotate"></i> Refresh</button></div><label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px;color:#555"><input type="checkbox" id="emailOnStatus" checked> Email the customer when I change a status</label><div class="req-filters" id="reqFilters"></div><div class="req-list" id="reqList"></div></div>
 </div>
 
@@ -148,6 +165,8 @@
 <div class="modal-overlay" id="deleteModal"><div class="modal" style="max-width:420px;"><div class="modal-header"><h3>Delete Product</h3><button class="modal-close" onclick="closeDeleteModal()">×</button></div><div class="modal-body"><p>Delete <strong id="deleteProductName"></strong>? Cannot be undone.</p></div><div class="modal-footer"><button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button><button class="btn btn-red" id="confirmDeleteBtn">Delete</button></div></div></div>
 
 <div class="admin-toast" id="adminToast"></div>
+<div class="ticket-chat-overlay" id="adminTicketChat" aria-hidden="true"><section class="ticket-chat-modal"><header class="ticket-chat-top"><div><strong id="adminChatTitle">Support ticket</strong><small id="adminChatMeta"></small></div><button type="button" onclick="closeAdminTicketChat()" aria-label="Close">×</button></header><div class="ticket-chat-thread" id="adminChatThread"></div><form id="adminTicketReplyForm" class="ticket-chat-compose"><textarea id="adminTicketReplyText" maxlength="5000" rows="3" placeholder="Write your reply…"></textarea><button class="btn btn-blue" type="submit">Send reply</button></form></section></div>
+
 
 <script>
   // All code in one non-module script to avoid scope issues
@@ -638,45 +657,60 @@
     };
 
 
-    // Customer website messages
-    let allTickets = [];
+    // Customer support inbox. The admin display name is saved once per browser.
+    let allTickets = [], activeAdminTicket = null;
+    const adminNameInput = document.getElementById('ticketAdminIdentity');
+    if(adminNameInput){adminNameInput.value=localStorage.getItem('winterfellAdminDisplayName')||'';adminNameInput.addEventListener('change',()=>localStorage.setItem('winterfellAdminDisplayName',adminNameInput.value.trim()));}
     async function loadTickets() {
-      try {
-        const snap = await getDocs(collection(db, 'tickets'));
-        allTickets = snap.docs.map(d => ({ _docId:d.id, ...d.data() })).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));
-        renderTickets();
-      } catch(e) { document.getElementById('ticketList').innerHTML = '<p class="req-empty">Could not load messages: '+esc(e.message)+'</p>'; }
+      const box=document.getElementById('ticketList');
+      try{
+        const token=await window._adminAuth.currentUser.getIdToken();
+        const resp=await fetch('/api/admin-tickets',{headers:{authorization:'Bearer '+token}});
+        const data=await resp.json().catch(()=>({}));
+        if(!resp.ok)throw new Error(data.error||'Could not load tickets');
+        allTickets=data.tickets||[];renderTickets();
+      }catch(e){box.innerHTML='<p class="req-empty">Could not load messages: '+esc(e.message)+'</p>';}
     }
-    window.refreshTickets = async function(){ await loadTickets(); showToast('Messages refreshed'); };
+    window.refreshTickets=async function(){await loadTickets();showToast('Messages refreshed');};
     function renderTickets(){
-      const fresh=allTickets.filter(t=>!t.replies||!t.replies.length).length;
+      const fresh=allTickets.filter(t=>!t.lastRepliedAt||t.status==='customer-replied').length;
       const badge=document.getElementById('ticketCount');badge.textContent=fresh;badge.style.display=fresh?'inline-block':'none';
       const box=document.getElementById('ticketList');
       if(!allTickets.length){box.innerHTML='<div class="req-empty"><i class="fas fa-comments" style="font-size:32px;margin-bottom:10px"></i><p>No customer messages yet.</p></div>';return;}
       box.innerHTML=allTickets.map(t=>{
+        const messages=Array.isArray(t.messages)?t.messages:[],last=messages[messages.length-1]||{message:t.message||''};
         const when=t.createdAt?.toDate?t.createdAt.toDate().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'';
-        const replies=(t.replies||[]).map(r=>'<div class="req-details"><b>'+esc(r.adminName)+' · '+esc(r.createdAt||'')+'</b><div style="margin-top:6px">'+esc(r.message)+'</div></div>').join('');
-        return '<article class="req-card" data-ticket-id="'+esc(t._docId)+'"><div class="req-head"><div><h3>'+esc(t.name)+'</h3><small>'+esc(when)+' · '+esc(t._docId)+'</small></div><span class="req-badge">'+esc(t.status||'open')+'</span></div>'+
-          '<div class="req-grid"><div><b>Phone</b>'+esc(t.phone)+'</div><div><b>Email</b>'+esc(t.email)+'</div></div>'+
-          '<div class="req-details">'+esc(t.message)+'</div>'+replies+
-          '<div class="form-grid" style="margin-top:12px"><div class="form-group"><label>Admin name *</label><input class="ticket-admin-name" maxlength="100" placeholder="Your name"></div><div class="form-group full"><label>Reply to customer *</label><textarea class="ticket-reply-message" rows="3" maxlength="5000" placeholder="Write your reply here…"></textarea></div></div>'+
-          '<div class="req-actions"><button class="btn btn-blue" onclick="replyToTicket(this)"><i class="fas fa-reply"></i> Send reply & email customer</button></div></article>';
+        return '<button type="button" class="ticket-row" onclick="openAdminTicketChat(\''+esc(t.id)+'\')"><span><strong>'+esc(t.ticketNumber||'Support ticket')+' · '+esc(t.name||'Customer')+'</strong><small>'+esc(when)+' · '+esc(t.email||'')+' · '+esc(t.phone||'')+'</small><span class="ticket-row-preview">'+esc(last.message||'No message text')+'</span></span><span class="req-badge">'+esc(t.status||'open')+' · '+messages.length+'</span></button>';
       }).join('');
     }
-    window.replyToTicket=async function(btn){
-      const card=btn.closest('[data-ticket-id]'),id=card.dataset.ticketId;
-      const nameEl=card.querySelector('.ticket-admin-name'),msgEl=card.querySelector('.ticket-reply-message');
-      const adminName=nameEl.value.trim(),message=msgEl.value.trim();
-      if(!adminName||!message){showToast('Enter your name and a reply first','error');return;}
-      btn.disabled=true;btn.textContent='Sending…';
+    function ticketMessages(t){
+      if(Array.isArray(t.messages)&&t.messages.length)return t.messages;
+      return [{sender:'customer',name:t.name,message:t.message,createdAt:t.createdAt?.toDate?t.createdAt.toDate().toISOString():''},...(t.replies||[]).map(x=>({...x,sender:'admin'}))];
+    }
+    function renderAdminChat(){
+      const t=activeAdminTicket;if(!t)return;
+      document.getElementById('adminChatTitle').textContent=t.ticketNumber||'Support ticket';
+      document.getElementById('adminChatMeta').textContent=(t.name||'Customer')+' · '+(t.email||'')+' · '+(t.phone||'');
+      document.getElementById('adminChatThread').innerHTML=ticketMessages(t).map(m=>'<div class="ticket-chat-bubble '+(m.sender==='admin'?'admin':'')+'"><small>'+esc(m.sender==='admin'?(m.adminName||'Winterfell Support'):(m.name||t.name||'Customer'))+' · '+esc(m.createdAt||'')+'</small>'+esc(m.message||'')+'</div>').join('');
+      const thread=document.getElementById('adminChatThread');thread.scrollTop=thread.scrollHeight;
+    }
+    window.openAdminTicketChat=function(id){activeAdminTicket=allTickets.find(t=>t.id===id)||null;if(!activeAdminTicket)return;renderAdminChat();document.getElementById('adminTicketChat').classList.add('open');document.getElementById('adminTicketChat').setAttribute('aria-hidden','false');};
+    window.closeAdminTicketChat=function(){document.getElementById('adminTicketChat').classList.remove('open');document.getElementById('adminTicketChat').setAttribute('aria-hidden','true');activeAdminTicket=null;};
+    document.getElementById('adminTicketReplyForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const adminName=adminNameInput.value.trim(),message=document.getElementById('adminTicketReplyText').value.trim();
+      if(!adminName){showToast('Enter your admin name once above the ticket list','error');adminNameInput.focus();return;}
+      if(!message||!activeAdminTicket)return;
+      localStorage.setItem('winterfellAdminDisplayName',adminName);
+      const button=e.currentTarget.querySelector('button');button.disabled=true;button.textContent='Sending…';
       try{
         const token=await window._adminAuth.currentUser.getIdToken();
-        const resp=await fetch('/api/reply-ticket',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id,adminName,message})});
-        const data=await resp.json().catch(()=>({}));
-        if(!resp.ok)throw new Error(data.error||'Reply failed');
-        await loadTickets();showToast('Reply saved and customer emailed','success');
-      }catch(e){showToast('Could not send reply: '+e.message,'error');btn.disabled=false;btn.innerHTML='<i class="fas fa-reply"></i> Send reply & email customer';}
-    };
+        const resp=await fetch('/api/reply-ticket',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id:activeAdminTicket.id,adminName,message})});
+        const data=await resp.json().catch(()=>({}));if(!resp.ok)throw new Error(data.error||'Reply failed');
+        document.getElementById('adminTicketReplyText').value='';await loadTickets();activeAdminTicket=allTickets.find(t=>t.id===activeAdminTicket.id)||activeAdminTicket;renderAdminChat();showToast('Reply sent and customer emailed','success');
+      }catch(err){showToast('Could not send reply: '+err.message,'error');}
+      finally{button.disabled=false;button.textContent='Send reply';}
+    });
 
     // ---------- Customer product requests ----------
     let allRequests = [], reqFilter = 'all';
