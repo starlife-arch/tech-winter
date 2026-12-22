@@ -283,6 +283,22 @@
     .customer-chat-compose{display:flex;gap:8px;padding:10px;border-top:1px solid #e4e7ec;background:#fff}.customer-chat-compose textarea{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:9px;font:inherit;resize:none}.customer-chat-compose button{border:0;border-radius:9px;background:#126b45;color:#fff;padding:0 15px}
     @media(max-width:560px){.customer-chat-view{height:calc(100vh - 255px);max-height:calc(100vh - 255px)}.support-tabs button{font-size:12px}}
 
+
+    /* Focused customer conversation: one ticket at a time, with a fixed composer. */
+    .support-panel.open{display:flex;flex-direction:column;overflow:hidden;height:min(650px,calc(100vh - 115px));}
+    .support-panel.chat-open .support-tabs,.support-panel.chat-open .support-view{display:none!important}
+    .customer-chat-view.open{display:flex;flex:1 1 auto;min-height:0;height:auto;max-height:none;overflow:hidden}
+    .customer-chat-title{flex:0 0 auto}
+    .customer-chat-thread{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+    .customer-chat-compose{flex:0 0 auto;position:sticky;bottom:0;padding:12px;background:#fff;box-shadow:0 -4px 12px rgba(16,24,40,.06);align-items:flex-end}
+    .customer-chat-compose textarea{min-height:44px;max-height:110px}
+    .customer-chat-compose button{min-height:44px;min-width:48px;cursor:pointer}
+    @media(max-width:560px){
+      .support-panel.open{right:10px;bottom:75px;width:calc(100vw - 20px);height:min(720px,calc(100dvh - 95px));max-height:calc(100dvh - 95px)}
+      .customer-chat-view.open{height:auto;max-height:none}
+      .customer-chat-compose{padding:10px}
+    }
+
 </style>
 </head>
 <body>
@@ -374,7 +390,7 @@
   <button type="button" class="support-launcher" id="supportLauncher" aria-expanded="false" aria-controls="supportPanel"><i class="fas fa-comments"></i> Message us</button>
   <section class="support-panel" id="supportPanel" aria-label="Contact Winterfell support">
     <div class="support-head"><div><strong>Winterfell Support</strong><div style="font-size:12px;color:#ddd;margin-top:3px">Messages and support tickets</div></div><button type="button" id="supportClose" aria-label="Close messaging">×</button></div>
-    <div class="support-tabs"><button type="button" class="active" data-support-tab="send">Send us a message</button><button type="button" data-support-tab="messages">Messages <span id="customerTicketCount"></span></button></div>
+    <div class="support-tabs" id="supportTabs"><button type="button" class="active" data-support-tab="send">Send us a message</button><button type="button" data-support-tab="messages">Messages <span id="customerTicketCount"></span></button></div>
     <div class="support-body support-view active" id="supportSendView">
       <p class="support-note">Complete your details and message. Your ticket will be saved so you can return to the conversation.</p>
       <div class="support-feedback" id="supportFeedback" role="status"></div>
@@ -1056,12 +1072,45 @@
     thread.innerHTML=(messages||[]).map(m=>'<div class="customer-chat-bubble '+(m.sender==='admin'?'admin':'')+'"><small>'+safe(m.sender==='admin'?(m.adminName||'Winterfell Support'):(m.name||'You'))+' · '+safe(m.createdAt||'')+'</small>'+safe(m.message||'')+'</div>').join('');
     thread.scrollTop=thread.scrollHeight;
   }
-  async function openChat(t){
-    activeTicket=t;document.getElementById('customerTicketChat').classList.add('open');document.getElementById('customerTicketChat').setAttribute('aria-hidden','false');
-    try{const d=await api('read',t);renderChat({...t,...d.ticket},d.ticket.messages);activeTicket={...t,...d.ticket};}
-    catch(e){document.getElementById('customerChatThread').innerHTML='<p class="support-note">'+safe(e.message)+'</p>';}
+  let chatPollTimer=null,chatPollBusy=false;
+  async function refreshActiveChat(){
+    if(!activeTicket||chatPollBusy)return;
+    chatPollBusy=true;
+    try{
+      const d=await api('read',activeTicket);
+      const latest={...activeTicket,...d.ticket};
+      const before=JSON.stringify(activeTicket.messages||[]);
+      const after=JSON.stringify(d.ticket.messages||[]);
+      activeTicket=latest;
+      if(before!==after||!document.getElementById('customerTicketChat').classList.contains('open'))renderChat(latest,d.ticket.messages);
+      document.getElementById('customerChatStatus').textContent='Status: '+(latest.status||'open')+' · Live updates on';
+      const list=saved().map(x=>x.ticketNumber===latest.ticketNumber?{...x,preview:(d.ticket.messages||[]).slice(-1)[0]?.message||x.preview,status:latest.status}:x);
+      save(list);
+    }catch(e){console.warn('Ticket live update:',e.message);}
+    finally{chatPollBusy=false;}
   }
-  function closeChat(){activeTicket=null;document.getElementById('customerTicketChat').classList.remove('open');document.getElementById('customerTicketChat').setAttribute('aria-hidden','true');}
+  async function openChat(t){
+    activeTicket=t;
+    panel.classList.add('chat-open');
+    document.getElementById('supportTabs')?.setAttribute('hidden','');
+    document.getElementById('customerTicketChat').classList.add('open');
+    document.getElementById('customerTicketChat').setAttribute('aria-hidden','false');
+    document.getElementById('customerChatStatus').textContent='Loading conversation…';
+    document.getElementById('customerChatThread').innerHTML='<p class="support-note">Loading messages…</p>';
+    if(chatPollTimer)clearInterval(chatPollTimer);
+    await refreshActiveChat();
+    chatPollTimer=setInterval(refreshActiveChat,1800);
+    setTimeout(()=>document.getElementById('customerChatReply')?.focus(),100);
+  }
+  function closeChat(){
+    activeTicket=null;
+    if(chatPollTimer){clearInterval(chatPollTimer);chatPollTimer=null;}
+    panel.classList.remove('chat-open');
+    document.getElementById('customerTicketChat').classList.remove('open');
+    document.getElementById('customerTicketChat').setAttribute('aria-hidden','true');
+    document.getElementById('supportTabs')?.removeAttribute('hidden');
+    selectTab('messages');
+  }
   document.getElementById('customerChatBack').addEventListener('click',closeChat);
   form.addEventListener('submit',async e=>{
     e.preventDefault();
@@ -1072,7 +1121,7 @@
       const id=await window.saveCustomerTicket({name,phone,email,message});
       const response=await fetch('/api/notify-new-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id})});
       const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Could not create ticket');
-      const ticket={ticketNumber:data.ticketNumber,accessToken:data.accessToken,createdLabel:new Date().toLocaleString(),preview:message};
+      const ticket={id,ticketNumber:data.ticketNumber,accessToken:data.accessToken,createdLabel:new Date().toLocaleString(),preview:message,status:'open'};
       save([...saved().filter(x=>x.ticketNumber!==ticket.ticketNumber),ticket]);
       feedback.textContent='Your message was saved. Ticket '+ticket.ticketNumber+' has been created and a confirmation email has been sent.';
       feedback.className='support-feedback show ok';form.reset();renderSavedTickets();selectTab('messages');await openChat(ticket);
@@ -1083,7 +1132,7 @@
     e.preventDefault();if(!activeTicket)return;
     const input=document.getElementById('customerChatReply'),message=input.value.trim();if(!message)return;
     const button=e.currentTarget.querySelector('button');button.disabled=true;
-    try{await api('reply',activeTicket,message);input.value='';await openChat(activeTicket);}
+    try{await api('reply',activeTicket,message);input.value='';await refreshActiveChat();}
     catch(err){alert(err.message);}
     finally{button.disabled=false;}
   });
