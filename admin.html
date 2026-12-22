@@ -204,6 +204,7 @@
       window.deleteDoc = deleteDoc;
       window.setDoc = setDoc;
       await loadData();
+      await loadTickets();
     }
 
     async function loadData() {
@@ -632,6 +633,47 @@
       const i = document.getElementById('loginPassword'), b = document.getElementById('pwEye');
       const show = i.type === 'password'; i.type = show ? 'text' : 'password';
       b.innerHTML = `<i class="fas fa-eye${show ? '-slash' : ''}"></i>`; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    };
+
+
+    // Customer website messages
+    let allTickets = [];
+    async function loadTickets() {
+      try {
+        const snap = await getDocs(collection(db, 'tickets'));
+        allTickets = snap.docs.map(d => ({ _docId:d.id, ...d.data() })).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));
+        renderTickets();
+      } catch(e) { document.getElementById('ticketList').innerHTML = '<p class="req-empty">Could not load messages: '+esc(e.message)+'</p>'; }
+    }
+    window.refreshTickets = async function(){ await loadTickets(); showToast('Messages refreshed'); };
+    function renderTickets(){
+      const fresh=allTickets.filter(t=>!t.replies||!t.replies.length).length;
+      const badge=document.getElementById('ticketCount');badge.textContent=fresh;badge.style.display=fresh?'inline-block':'none';
+      const box=document.getElementById('ticketList');
+      if(!allTickets.length){box.innerHTML='<div class="req-empty"><i class="fas fa-comments" style="font-size:32px;margin-bottom:10px"></i><p>No customer messages yet.</p></div>';return;}
+      box.innerHTML=allTickets.map(t=>{
+        const when=t.createdAt?.toDate?t.createdAt.toDate().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'';
+        const replies=(t.replies||[]).map(r=>'<div class="req-details"><b>'+esc(r.adminName)+' · '+esc(r.createdAt||'')+'</b><div style="margin-top:6px">'+esc(r.message)+'</div></div>').join('');
+        return '<article class="req-card" data-ticket-id="'+esc(t._docId)+'"><div class="req-head"><div><h3>'+esc(t.name)+'</h3><small>'+esc(when)+' · '+esc(t._docId)+'</small></div><span class="req-badge">'+esc(t.status||'open')+'</span></div>'+
+          '<div class="req-grid"><div><b>Phone</b>'+esc(t.phone)+'</div><div><b>Email</b>'+esc(t.email)+'</div></div>'+
+          '<div class="req-details">'+esc(t.message)+'</div>'+replies+
+          '<div class="form-grid" style="margin-top:12px"><div class="form-group"><label>Admin name *</label><input class="ticket-admin-name" maxlength="100" placeholder="Your name"></div><div class="form-group full"><label>Reply to customer *</label><textarea class="ticket-reply-message" rows="3" maxlength="5000" placeholder="Write your reply here…"></textarea></div></div>'+
+          '<div class="req-actions"><button class="btn btn-blue" onclick="replyToTicket(this)"><i class="fas fa-reply"></i> Send reply & email customer</button></div></article>';
+      }).join('');
+    }
+    window.replyToTicket=async function(btn){
+      const card=btn.closest('[data-ticket-id]'),id=card.dataset.ticketId;
+      const nameEl=card.querySelector('.ticket-admin-name'),msgEl=card.querySelector('.ticket-reply-message');
+      const adminName=nameEl.value.trim(),message=msgEl.value.trim();
+      if(!adminName||!message){showToast('Enter your name and a reply first','error');return;}
+      btn.disabled=true;btn.textContent='Sending…';
+      try{
+        const token=await window._adminAuth.currentUser.getIdToken();
+        const resp=await fetch('/api/reply-ticket',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id,adminName,message})});
+        const data=await resp.json().catch(()=>({}));
+        if(!resp.ok)throw new Error(data.error||'Reply failed');
+        await loadTickets();showToast('Reply saved and customer emailed','success');
+      }catch(e){showToast('Could not send reply: '+e.message,'error');btn.disabled=false;btn.innerHTML='<i class="fas fa-reply"></i> Send reply & email customer';}
     };
 
     // ---------- Customer product requests ----------
