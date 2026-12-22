@@ -13,7 +13,7 @@ function db() {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const siteUrl = () => (process.env.SITE_URL || 'https://www.winterfell.co.ke').replace(/\/$/, '');
-const adminEmails = () => (process.env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const adminEmails = () => [...new Set((process.env.ADMIN_EMAILS || process.env.ADMIN_NOTIFY_EMAIL || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean))];
 
 async function sendEmail({ to, toName, subject, html }) {
   const replyTo = process.env.REPLY_TO_EMAIL;
@@ -74,6 +74,23 @@ function adminNewEmail(r, id) {
   };
 }
 
+
+function ticketCustomerEmail(t) {
+  return { subject: 'We received your message – Winterfell Technologies',
+    html: layout('Thank you for contacting us',
+      `<p style="line-height:1.6">Hello ${esc(t.name)}, your message has been saved and sent to our support team. We will reply to this email address.</p><div style="background:#f7f8fa;padding:14px;border-radius:8px;white-space:pre-wrap">${esc(t.message)}</div><p style="font-size:13px;color:#777">You can reply directly to this email if you want to add information.</p>`) };
+}
+function ticketAdminEmail(t, id) {
+  return { subject: 'New website message from ' + String(t.name || 'Customer').slice(0,100),
+    html: layout('New customer message',
+      `<table role="presentation" width="100%" style="font-size:14px">${row('Ticket ID',id)}${row('Name',t.name)}${row('Phone',t.phone)}${row('Email',t.email)}</table><div style="background:#f7f8fa;padding:14px;border-radius:8px;white-space:pre-wrap;margin-top:14px">${esc(t.message)}</div>${button(siteUrl() + '/admin.html#tickets', 'Open admin panel')}`) };
+}
+function ticketReplyEmail(t, reply) {
+  return { subject: 'Reply from Winterfell Technologies',
+    html: layout('A reply from our team',
+      `<p>Hello ${esc(t.name)},</p><p>${esc(reply.adminName)} from Winterfell Technologies has replied to your message:</p><div style="background:#f7f8fa;padding:14px;border-radius:8px;white-space:pre-wrap">${esc(reply.message)}</div><p style="font-size:13px;color:#777">You can reply directly to this email to reach our support team.</p>`) };
+}
+
 function resetEmail(link) {
   return {
     subject: 'Reset your Winterfell admin password',
@@ -81,4 +98,4 @@ function resetEmail(link) {
   };
 }
 
-module.exports = { admin, db, sendEmail, customerEmail, adminNewEmail, resetEmail, adminEmails, STATUS };
+module.exports = { admin, db, sendEmail, customerEmail, adminNewEmail, ticketCustomerEmail, ticketAdminEmail, ticketReplyEmail, resetEmail, adminEmails, STATUS };
