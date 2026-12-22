@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
   <title>Winterfell Admin – Fully Working</title>
+  <link rel="icon" type="image/jpeg" href="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg">
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
@@ -83,15 +85,39 @@
     .slide-card,.collection-row{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
     .slide-card img,.collection-row img{width:100px;height:60px;object-fit:cover;border-radius:8px}
     @media (max-width:640px){.form-grid{grid-template-columns:1fr}.variant-fields{grid-template-columns:1fr}}
+
+    .pw-wrap{position:relative;margin-bottom:12px}
+    .pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:#777;cursor:pointer;border-radius:8px;font-size:15px}
+    .pw-eye:hover{color:#0066ff;background:#f0f4ff}
+    .req-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .req-chip{padding:7px 14px;border:1px solid #ddd;background:#fff;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;color:#555}
+    .req-chip.active{background:#0066ff;border-color:#0066ff;color:#fff}
+    .req-list{display:grid;gap:16px}
+    .req-card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:18px;border-left:4px solid #0066ff}
+    .req-card.s-contacted{border-left-color:#f59e0b}.req-card.s-sourced{border-left-color:#10b981}.req-card.s-closed{border-left-color:#9ca3af;opacity:.8}
+    .req-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+    .req-head h3{font-size:16px}.req-head small{color:#888}
+    .req-badge{font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:#eff6ff;color:#0066ff;height:fit-content}
+    .req-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px;font-size:13px;margin-bottom:10px}
+    .req-grid b{display:block;font-size:11px;text-transform:uppercase;color:#888;letter-spacing:.4px}
+    .req-details{background:#f7f8fa;border-radius:8px;padding:10px 12px;font-size:13px;white-space:pre-wrap;margin-bottom:10px}
+    .req-media{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .req-media img,.req-media video{width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid #ddd;background:#000;cursor:pointer}
+    .req-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .req-actions a,.req-actions button,.req-actions select{padding:8px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;color:#333;font-family:inherit}
+    .req-actions .wa{background:#25d366;border-color:#25d366;color:#fff}
+    .req-actions .del{color:#ff3333;margin-left:auto}.req-actions .del.confirm{background:#ff3333;color:#fff;border-color:#ff3333}
+    .tab-count{background:#ff3333;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;display:none}
+    .req-empty{text-align:center;color:#888;padding:48px 0}
   </style>
 </head>
 <body>
 <div id="adminLoadingScreen"><div class="spinner"></div><p>Connecting to database...</p></div>
-<div id="loginScreen"><div class="login-box"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg"><h2>Admin Panel</h2><p style="color:#666;font-size:13px;margin-bottom:16px;">Winterfell Technologies</p><input type="email" id="loginEmail" placeholder="Admin email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:14px;font-family:inherit;outline:none;"><input type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:14px;font-family:inherit;outline:none;"><button class="login-btn" onclick="doLogin()">Sign In</button><p id="loginError" style="color:red;display:none;margin-top:10px;font-size:13px;"></p></div></div>
+<div id="loginScreen"><div class="login-box"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg"><h2>Admin Panel</h2><p style="color:#666;font-size:13px;margin-bottom:16px;">Winterfell Technologies</p><input type="email" id="loginEmail" placeholder="Admin email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:14px;font-family:inherit;outline:none;"><div class="pw-wrap"><input type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:12px 44px 12px 12px;border:1px solid #ddd;border-radius:8px;margin-bottom:0;font-size:14px;font-family:inherit;outline:none;"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" onclick="togglePw()"><i class="fas fa-eye"></i></button></div><button class="login-btn" onclick="doLogin()">Sign In</button><p id="loginError" style="color:red;display:none;margin-top:10px;font-size:13px;"></p></div></div>
 
 <div class="admin-topbar"><div class="admin-topbar-left"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg"><span>WINTERFELL<span style="color:#ff3333">TECH</span></span><small>ADMIN</small></div><div><a href="index.html" target="_blank" style="color:rgba(255,255,255,0.7);margin-right:16px;"><i class="fas fa-external-link-alt"></i> View Store</a><button class="logout-btn" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button></div></div>
 
-<div class="admin-tabs"><div class="admin-tab active" onclick="switchTab('products')"><i class="fas fa-box"></i> Products</div><div class="admin-tab" onclick="switchTab('slides')"><i class="fas fa-images"></i> Hero Slides</div><div class="admin-tab" onclick="switchTab('collections')"><i class="fas fa-layer-group"></i> Collections</div><div class="admin-tab" onclick="switchTab('business')"><i class="fas fa-building"></i> Business Info</div></div>
+<div class="admin-tabs"><div class="admin-tab active" onclick="switchTab('products')"><i class="fas fa-box"></i> Products</div><div class="admin-tab" onclick="switchTab('slides')"><i class="fas fa-images"></i> Hero Slides</div><div class="admin-tab" onclick="switchTab('collections')"><i class="fas fa-layer-group"></i> Collections</div><div class="admin-tab" onclick="switchTab('business')"><i class="fas fa-building"></i> Business Info</div><div class="admin-tab" id="reqTabBtn" onclick="switchTab('requests')"><i class="fas fa-inbox"></i> Requests <span class="tab-count" id="reqCount">0</span></div></div>
 
 <div class="admin-body">
   <div id="tab-products" class="tab-panel active">
@@ -103,6 +129,7 @@
   <div id="tab-slides" class="tab-panel"><div class="page-header"><div><h2>Hero Slides</h2></div><button class="btn btn-blue" onclick="openAddSlide()"><i class="fas fa-plus"></i> Add Slide</button></div><div class="slides-list" id="slidesList"></div></div>
   <div id="tab-collections" class="tab-panel"><div class="page-header"><div><h2>Collections</h2></div></div><div class="collections-list" id="collectionsList"></div></div>
   <div id="tab-business" class="tab-panel"><div class="page-header"><div><h2>Business Information</h2></div></div><div class="form-grid" style="max-width:600px;"><div class="form-group full"><label>WhatsApp Number 1 (Primary)</label><input type="tel" id="whatsapp1"></div><div class="form-group full"><label>WhatsApp Number 2 (Secondary)</label><input type="tel" id="whatsapp2"></div><div class="form-group full"><label>Call/Orders Phone Number</label><input type="tel" id="phoneNumber"></div><div class="form-group full"><label>Designer Credit (Footer)</label><input type="text" id="designerCredit"></div><button class="btn btn-blue" onclick="saveBusinessInfo()"><i class="fas fa-save"></i> Save Business Info</button></div></div></div>
+  <div id="tab-requests" class="tab-panel"><div class="page-header"><div><h2>Product Requests</h2><p style="color:#777;font-size:13px">Requests customers send from the store's "Request a Product" form.</p></div><button class="btn btn-outline" onclick="refreshRequests()"><i class="fas fa-rotate"></i> Refresh</button></div><div class="req-filters" id="reqFilters"></div><div class="req-list" id="reqList"></div></div>
 </div>
 
 <!-- Product Modal -->
@@ -133,7 +160,6 @@
     };
     const CLOUDINARY_CLOUD_NAME = "dbyzsrkfj";
     const CLOUDINARY_UPLOAD_PRESET = "winterfell_uploads";
-    const ADMIN_PASSWORD = "winterfell2024";
 
     let app, db;
     let allProducts = [], allCollections = [], allSlides = [], businessData = {};
@@ -196,7 +222,7 @@
         allSlides = sSnap.docs.map(d => ({ _docId: d.id, ...d.data() }));
         businessData = bSnap?.data() || {};
         document.getElementById('adminLoadingScreen').style.display = 'none';
-        renderStats(); renderProductsGrid(); renderCollectionFilters(); renderSlides(); renderCollections(); renderBusinessForm();
+        renderStats(); renderProductsGrid(); renderCollectionFilters(); renderSlides(); renderCollections(); renderBusinessForm(); loadRequests();
       } catch(e) { document.getElementById('adminLoadingScreen').innerHTML = `<p style="color:red;">Error: ${e.message}</p>`; }
     }
 
@@ -583,10 +609,57 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
       document.getElementById(`tab-${tab}`).classList.add('active');
-      if(tab === 'products') document.querySelector('.admin-tab:first-child').classList.add('active');
-      if(tab === 'slides') document.querySelector('.admin-tab:nth-child(2)').classList.add('active');
-      if(tab === 'collections') document.querySelector('.admin-tab:nth-child(3)').classList.add('active');
-      if(tab === 'business') document.querySelector('.admin-tab:last-child').classList.add('active');
+      const btn = document.querySelector(`.admin-tab[onclick*="'${tab}'"]`); if(btn) btn.classList.add('active');
+    };
+
+    window.togglePw = function() {
+      const i = document.getElementById('loginPassword'), b = document.getElementById('pwEye');
+      const show = i.type === 'password'; i.type = show ? 'text' : 'password';
+      b.innerHTML = `<i class="fas fa-eye${show ? '-slash' : ''}"></i>`; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    };
+
+    // ---------- Customer product requests ----------
+    let allRequests = [], reqFilter = 'all';
+    const REQ_STATUS = { new:'New', contacted:'Contacted', sourced:'Sourced', closed:'Closed' };
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function waNumber(ph) { let d = String(ph||'').replace(/\D/g,''); if(d.startsWith('0')) d = '254' + d.slice(1); else if(d.length === 9) d = '254' + d; return d; }
+    async function loadRequests() {
+      try {
+        const snap = await getDocs(collection(db, 'requests'));
+        allRequests = snap.docs.map(d => ({ _docId: d.id, ...d.data() })).sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+      } catch(e) { allRequests = []; document.getElementById('reqList').innerHTML = `<p class="req-empty">Could not load requests: ${esc(e.message)}</p>`; return; }
+      renderRequests();
+    }
+    window.refreshRequests = async function() { await loadRequests(); showToast('Requests refreshed'); };
+    window.setReqFilter = function(f) { reqFilter = f; renderRequests(); };
+    function renderRequests() {
+      const n = allRequests.filter(r => (r.status||'new') === 'new').length;
+      const c = document.getElementById('reqCount'); c.textContent = n; c.style.display = n ? 'inline-block' : 'none';
+      document.getElementById('reqFilters').innerHTML = ['all', ...Object.keys(REQ_STATUS)].map(k => `<button class="req-chip ${reqFilter===k?'active':''}" onclick="setReqFilter('${k}')">${k==='all'?'All':REQ_STATUS[k]} (${k==='all'?allRequests.length:allRequests.filter(r=>(r.status||'new')===k).length})</button>`).join('');
+      const list = allRequests.filter(r => reqFilter === 'all' || (r.status||'new') === reqFilter);
+      const box = document.getElementById('reqList');
+      if(!list.length) { box.innerHTML = '<div class="req-empty"><i class="fas fa-inbox" style="font-size:32px;margin-bottom:10px"></i><p>No requests here yet.</p></div>'; return; }
+      box.innerHTML = list.map(r => {
+        const st = r.status || 'new', when = r.createdAt?.toDate ? r.createdAt.toDate().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}) : '';
+        const f = (l,v) => v ? `<div><b>${l}</b>${esc(v)}</div>` : '';
+        const media = (r.media||[]).map(m => m.type === 'video' ? `<video src="${esc(m.url)}" controls preload="metadata"></video>` : `<a href="${esc(m.url)}" target="_blank" rel="noopener"><img src="${esc(m.url)}" alt="Customer reference"></a>`).join('');
+        const msg = encodeURIComponent(`Hello ${r.name||''}, this is Winterfell Technologies about your request for ${r.productName||r.category||'a product'}.`);
+        return `<div class="req-card s-${st}"><div class="req-head"><div><h3>${esc(r.name)}</h3><small>${esc(when)}</small></div><span class="req-badge">${REQ_STATUS[st]||st}</span></div>
+          <div class="req-grid">${f('Phone',r.phone)}${f('Email',r.email)}${f('Location',r.location)}${f('Pickup / delivery',r.deliveryMethod)}${f('Category',r.category)}${f('Brand / model',r.productName)}${f('Quantity',r.quantity)}${f('Budget (KES)',r.budget)}${f('Prefers contact by',r.contactPref)}</div>
+          ${r.details ? `<div class="req-details">${esc(r.details)}</div>` : ''}${media ? `<div class="req-media">${media}</div>` : ''}
+          <div class="req-actions"><a class="wa" href="https://wa.me/${waNumber(r.phone)}?text=${msg}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a><a href="tel:${esc(r.phone)}"><i class="fas fa-phone"></i> Call</a>
+          <select onchange="setReqStatus('${r._docId}',this.value)">${Object.entries(REQ_STATUS).map(([k,v])=>`<option value="${k}" ${k===st?'selected':''}>${v}</option>`).join('')}</select>
+          <button class="del" onclick="deleteReq(this,'${r._docId}')"><i class="fas fa-trash"></i> Delete</button></div></div>`;
+      }).join('');
+    }
+    window.setReqStatus = async function(id, status) {
+      try { await updateDoc(doc(db,'requests',id), { status }); const r = allRequests.find(x=>x._docId===id); if(r) r.status = status; renderRequests(); showToast('Status updated','success'); }
+      catch(e) { showToast('Could not update: '+e.message,'error'); }
+    };
+    window.deleteReq = async function(btn, id) {
+      if(!btn.classList.contains('confirm')) { btn.classList.add('confirm'); btn.innerHTML = 'Tap again to confirm'; setTimeout(() => { btn.classList.remove('confirm'); btn.innerHTML = '<i class="fas fa-trash"></i> Delete'; }, 3500); return; }
+      try { await deleteDoc(doc(db,'requests',id)); allRequests = allRequests.filter(x=>x._docId!==id); renderRequests(); showToast('Request deleted'); }
+      catch(e) { showToast('Could not delete: '+e.message,'error'); }
     };
 
     window.doLogin = async function() {
