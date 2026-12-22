@@ -211,7 +211,7 @@
     // Initialize Firebase
     async function initFirebase() {
       const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
-      const { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+      const { getFirestore, collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
       const { getApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
       app = getApp('auth');
       db = getFirestore(app);
@@ -224,8 +224,10 @@
       window.updateDoc = updateDoc;
       window.deleteDoc = deleteDoc;
       window.setDoc = setDoc;
+      window._ticketOnSnapshot = onSnapshot;
       await loadData();
       await loadTickets();
+      startTicketLiveUpdates();
     }
 
     async function loadData() {
@@ -656,6 +658,33 @@
       b.innerHTML = `<i class="fas fa-eye${show ? '-slash' : ''}"></i>`; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     };
 
+
+    // Live ticket updates are driven by Firestore snapshots. The authenticated
+    // API remains the source of ticket data displayed in the inbox.
+    let ticketLiveUnsubscribe = null, ticketLiveFallback = null, ticketLiveDebounce = null;
+    function startTicketLiveUpdates(){
+      if(ticketLiveUnsubscribe||!window._ticketOnSnapshot||!db)return;
+      try{
+        ticketLiveUnsubscribe=window._ticketOnSnapshot(collection(db,'tickets'),()=>{
+          clearTimeout(ticketLiveDebounce);
+          ticketLiveDebounce=setTimeout(async()=>{
+            await loadTickets();
+            if(activeAdminTicket){
+              const refreshed=allTickets.find(t=>t.id===activeAdminTicket.id);
+              if(refreshed){activeAdminTicket=refreshed;renderAdminChat();}
+            }
+          },180);
+        },err=>{
+          console.error('Ticket live listener failed:',err);
+          if(!ticketLiveFallback)ticketLiveFallback=setInterval(async()=>{
+            if(!document.hidden)await loadTickets();
+          },2500);
+        });
+      }catch(err){
+        console.error('Could not start ticket live updates:',err);
+        if(!ticketLiveFallback)ticketLiveFallback=setInterval(async()=>{if(!document.hidden)await loadTickets();},2500);
+      }
+    }
 
     // Customer support inbox. The admin display name is saved once per browser.
     let allTickets = [], activeAdminTicket = null;
