@@ -1,5 +1,7 @@
 const admin = require('firebase-admin');
 
+const LOGO = 'https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg';
+
 function db() {
   if (!admin.apps.length) {
     const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -33,7 +35,7 @@ function layout(title, body) {
   return `<!doctype html><html><body style="margin:0;background:#f0f2f5;font-family:Arial,Helvetica,sans-serif;color:#222">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden" cellpadding="0" cellspacing="0">
-<tr><td style="background:#1a1a1a;padding:18px 24px"><span style="color:#fff;font-weight:700;font-size:18px;vertical-align:middle">WINTERFELL<span style="color:#ff3333">TECH</span></span></td></tr>
+<tr><td style="background:#1a1a1a;padding:18px 24px"><img src="${LOGO}" alt="" width="40" height="40" style="vertical-align:middle;border-radius:6px"> <span style="color:#fff;font-weight:700;font-size:18px;vertical-align:middle;margin-left:8px">WINTERFELL<span style="color:#ff3333">TECH</span></span></td></tr>
 <tr><td style="padding:28px 24px"><h2 style="margin:0 0 14px;font-size:20px">${title}</h2>${body}</td></tr>
 <tr><td style="background:#fafafa;padding:16px 24px;font-size:12px;color:#888">Winterfell Technologies, Friends Corner Building, Juja Town.<br>You can simply reply to this email to reach us.</td></tr>
 </table></td></tr></table></body></html>`;
