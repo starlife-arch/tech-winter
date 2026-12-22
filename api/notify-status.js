@@ -4,11 +4,20 @@ const { admin, db, sendEmail, customerEmail, adminEmails } = require('./_lib');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   try {
+    if (!process.env.FIREBASE_SERVICE_ACCOUNT) return res.status(500).json({ error: 'Server setup: FIREBASE_SERVICE_ACCOUNT is missing in Vercel (or the site was not redeployed after adding it).' });
+    if (!process.env.BREVO_API_KEY || !process.env.SENDER_EMAIL) return res.status(500).json({ error: 'Server setup: BREVO_API_KEY or SENDER_EMAIL is missing in Vercel.' });
+    try { db(); } catch (e) { console.error(e); return res.status(500).json({ error: 'Server setup: FIREBASE_SERVICE_ACCOUNT is not a valid key. Paste the whole one-line JSON again.' }); }
     const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    db(); // make sure firebase-admin is initialised
-    const user = await admin.auth().verifyIdToken(token);
+    if (!token) return res.status(401).json({ error: 'Please sign in again' });
+    let user;
+    try { user = await admin.auth().verifyIdToken(token); }
+    catch (e) {
+      console.error(e);
+      if (/aud|project/i.test(String(e.message))) return res.status(500).json({ error: 'Server setup: the Firebase key is from a different project than the website. Generate the key from the same Firebase project as the site.' });
+      return res.status(401).json({ error: 'Please sign in again' });
+    }
     const allowed = adminEmails();
-    if (allowed.length && !allowed.includes(String(user.email || '').toLowerCase())) return res.status(403).json({ error: 'Not allowed' });
+    if (allowed.length && !allowed.includes(String(user.email || '').toLowerCase())) return res.status(403).json({ error: 'This login is not in ADMIN_EMAILS in Vercel.' });
     const id = String((req.body && req.body.id) || '');
     if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return res.status(400).json({ error: 'Bad id' });
     const snap = await db().collection('requests').doc(id).get();
@@ -19,7 +28,6 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, emailed: true });
   } catch (e) {
     console.error(e);
-    const auth = /token|auth/i.test(String(e.code || e.message));
-    return res.status(auth ? 401 : 500).json({ error: auth ? 'Please sign in again' : 'Could not send email' });
+    return res.status(500).json({ error: /Brevo/.test(String(e.message)) ? 'Brevo refused the email. Check the API key and that the sender is verified in Brevo.' : 'Could not send email' });
   }
 };
