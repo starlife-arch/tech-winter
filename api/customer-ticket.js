@@ -16,7 +16,10 @@ module.exports = async (req,res) => {
     const doc=q.docs[0],ticket=doc.data();
     if(!ticket.accessTokenHash||hash(accessToken)!==ticket.accessTokenHash) return res.status(403).json({error:'This ticket link is invalid. Please use the secure link in your email.'});
     if(action==='read') {
-      const messages=Array.isArray(ticket.messages)&&ticket.messages.length?ticket.messages:[{sender:'customer',name:ticket.name,message:ticket.message,createdAt:ticket.createdAt?.toDate?ticket.createdAt.toDate().toISOString():ticket.createdAt} ,...(ticket.replies||[]).map(x=>({...x,sender:'admin'}))];
+      const initial=ticket.message?{sender:'customer',name:ticket.name,message:ticket.message,createdAt:ticket.createdAt?.toDate?ticket.createdAt.toDate().toISOString():ticket.createdAt}:null;
+      const stored=Array.isArray(ticket.messages)?ticket.messages:[];
+      const hasInitial=initial&&stored.some(m=>m.sender==='customer'&&m.message===initial.message);
+      const messages=stored.length?(initial&&!hasInitial?[initial,...stored]:stored):(initial?[initial,...(ticket.replies||[]).map(x=>({...x,sender:'admin'}))]:[]);
       return res.status(200).json({ok:true,ticket:{ticketNumber:ticket.ticketNumber,status:ticket.status||'open',name:ticket.name,messages}});
     }
     if(action==='reply') {
