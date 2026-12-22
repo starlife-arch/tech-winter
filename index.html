@@ -357,7 +357,7 @@
   };
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-  window.saveProductRequest = (data) => addDoc(collection(db, "requests"), { ...data, status: "new", createdAt: serverTimestamp() });
+  window.saveProductRequest = async (data) => (await addDoc(collection(db, "requests"), { ...data, status: "new", createdAt: serverTimestamp() })).id;
 
   window.allProducts = [];
   window.allCollections = [];
@@ -800,7 +800,7 @@
       <div class="rq-grid">
         <div><label for="rqName">Your name *</label><input id="rqName" autocomplete="name"></div>
         <div><label for="rqPhone">Phone / WhatsApp *</label><input id="rqPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></div>
-        <div><label for="rqEmail">Email (optional)</label><input id="rqEmail" type="email" autocomplete="email"></div>
+        <div><label for="rqEmail">Email * <small style="font-weight:400;color:#777">(we email you updates)</small></label><input id="rqEmail" type="email" autocomplete="email"></div>
         <div><label for="rqLocation">Your location *</label><input id="rqLocation" placeholder="Town / estate, e.g. Juja, Gachororo"></div>
         <div><label for="rqCategory">Type of product *</label><select id="rqCategory"><option value="">Select…</option><option>Phone</option><option>Laptop</option><option>Tablet</option><option>Phone accessories</option><option>Audio / headphones</option><option>Power bank / charger</option><option>TV / monitor</option><option>Other</option></select></div>
         <div><label for="rqProduct">Brand / model</label><input id="rqProduct" placeholder="e.g. Samsung A55, HP 15"></div>
@@ -870,7 +870,7 @@
       const phoneDigits = v('rqPhone').replace(/\D/g, '');
       if (!v('rqName')) return err('Please enter your name.');
       if (phoneDigits.length < 9) return err('Please enter a valid phone number.');
-      if (v('rqEmail') && !/^\S+@\S+\.\S+$/.test(v('rqEmail'))) return err('That email address does not look right.');
+      if (!/^\S+@\S+\.\S+$/.test(v('rqEmail'))) return err('Please enter a valid email address so we can send you updates.');
       if (!v('rqLocation')) return err('Please tell us your location.');
       if (!v('rqCategory')) return err('Please choose the type of product.');
       if (!v('rqDetails')) return err('Please describe what you are looking for.');
@@ -878,11 +878,12 @@
       err(''); const btn = $('rqSubmit'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (files.length ? 'Uploading files…' : 'Sending…');
       try {
         const media = await Promise.all(files.map(upload));
-        await window.saveProductRequest({
+        const newId = await window.saveProductRequest({
           name: v('rqName'), phone: v('rqPhone'), email: v('rqEmail'), location: v('rqLocation'), category: v('rqCategory'),
           productName: v('rqProduct'), quantity: Math.max(1, parseInt(v('rqQty')) || 1), budget: v('rqBudget'),
           deliveryMethod: radio('rqDelivery'), contactPref: radio('rqContact'), details: v('rqDetails'), media
         });
+        fetch('/api/notify-new-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: newId }) }).catch(() => {});
         const wa = document.getElementById('whatsappLink'); if (wa && wa.href && wa.href !== location.href + '#') $('rqWaLink').href = wa.href; else $('rqWaLink').style.display = 'none';
         $('rqFormView').style.display = 'none'; $('rqDoneView').style.display = '';
         ['rqName','rqPhone','rqEmail','rqLocation','rqCategory','rqProduct','rqBudget','rqDetails'].forEach(id => $(id).value = ''); $('rqQty').value = 1; files = []; drawFiles();
