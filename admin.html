@@ -6,6 +6,8 @@
   <title>Winterfell Admin – Fully Working</title>
   <link rel="icon" type="image/jpeg" href="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg">
   <link rel="apple-touch-icon" href="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg">
+  
+  
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
@@ -113,11 +115,11 @@
 </head>
 <body>
 <div id="adminLoadingScreen"><div class="spinner"></div><p>Connecting to database...</p></div>
-<div id="loginScreen"><div class="login-box"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg"><h2>Admin Panel</h2><p style="color:#666;font-size:13px;margin-bottom:16px;">Winterfell Technologies</p><input type="email" id="loginEmail" placeholder="Admin email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:14px;font-family:inherit;outline:none;"><div class="pw-wrap"><input type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:12px 44px 12px 12px;border:1px solid #ddd;border-radius:8px;margin-bottom:0;font-size:14px;font-family:inherit;outline:none;"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" onclick="togglePw()"><i class="fas fa-eye"></i></button></div><button class="login-btn" onclick="doLogin()">Sign In</button><p style="margin-top:14px"><a href="#" onclick="toggleForgot(true);return false" style="color:#0066ff;font-size:13px">Forgot password?</a></p><div id="forgotBox" style="display:none;margin-top:14px;text-align:left"><p style="font-size:13px;color:#555;margin-bottom:10px">Enter your admin email and we will send you a reset link.</p><input type="email" id="forgotEmail" placeholder="Admin email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px;font-size:14px;font-family:inherit"><button class="login-btn" id="forgotBtn" onclick="sendReset()">Send reset link</button><p id="forgotMsg" style="font-size:13px;margin-top:10px;display:none"></p><p style="margin-top:10px;text-align:center"><a href="#" onclick="toggleForgot(false);return false" style="color:#666;font-size:13px">Back to sign in</a></p></div><p id="loginError" style="color:red;display:none;margin-top:10px;font-size:13px;"></p></div></div>
+<div id="loginScreen"><div class="login-box"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg" alt="Winterfell Technologies"><h2>Admin Panel</h2><p style="color:#666;font-size:13px;margin-bottom:16px;">Winterfell Technologies</p><input type="email" id="loginEmail" placeholder="Admin email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:14px;font-family:inherit;outline:none;"><div class="pw-wrap"><input type="password" id="loginPassword" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" style="width:100%;padding:12px 44px 12px 12px;border:1px solid #ddd;border-radius:8px;margin-bottom:0;font-size:14px;font-family:inherit;outline:none;"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" onclick="togglePw()"><i class="fas fa-eye"></i></button></div><button class="login-btn" onclick="doLogin()">Sign In</button><p style="margin-top:14px"><a href="#" onclick="toggleForgot(true);return false" style="color:#0066ff;font-size:13px">Forgot password?</a></p><div id="forgotBox" style="display:none;margin-top:14px;text-align:left"><p style="font-size:13px;color:#555;margin-bottom:10px">Enter your admin email and we will send you a reset link.</p><input type="email" id="forgotEmail" placeholder="Admin email" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px;font-size:14px;font-family:inherit"><button class="login-btn" id="forgotBtn" onclick="sendReset()">Send reset link</button><p id="forgotMsg" style="font-size:13px;margin-top:10px;display:none"></p><p style="margin-top:10px;text-align:center"><a href="#" onclick="toggleForgot(false);return false" style="color:#666;font-size:13px">Back to sign in</a></p></div><p id="loginError" style="color:red;display:none;margin-top:10px;font-size:13px;"></p></div></div>
 
-<div class="admin-topbar"><div class="admin-topbar-left"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg"><span>WINTERFELL<span style="color:#ff3333">TECH</span></span><small>ADMIN</small></div><div><a href="index.html" target="_blank" style="color:rgba(255,255,255,0.7);margin-right:16px;"><i class="fas fa-external-link-alt"></i> View Store</a><button class="logout-btn" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button></div></div>
+<div class="admin-topbar"><div class="admin-topbar-left"><img src="https://i.postimg.cc/5y3jC6hc/Whats-App-Image-2026-05-19-at-4-34-13-PM.jpg" alt="Winterfell Technologies"><span>WINTERFELL<span style="color:#ff3333">TECH</span></span><small>ADMIN</small></div><div><a href="index.html" target="_blank" style="color:rgba(255,255,255,0.7);margin-right:16px;"><i class="fas fa-external-link-alt"></i> View Store</a><button class="logout-btn" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button></div></div>
 
-<div class="admin-tabs"><div class="admin-tab active" onclick="switchTab('products')"><i class="fas fa-box"></i> Products</div><div class="admin-tab" onclick="switchTab('slides')"><i class="fas fa-images"></i> Hero Slides</div><div class="admin-tab" onclick="switchTab('collections')"><i class="fas fa-layer-group"></i> Collections</div><div class="admin-tab" onclick="switchTab('business')"><i class="fas fa-building"></i> Business Info</div><div class="admin-tab" id="reqTabBtn" onclick="switchTab('requests')"><i class="fas fa-inbox"></i> Requests <span class="tab-count" id="reqCount">0</span></div></div>
+<div class="admin-tabs"><div class="admin-tab active" onclick="switchTab('products')"><i class="fas fa-box"></i> Products</div><div class="admin-tab" onclick="switchTab('slides')"><i class="fas fa-images"></i> Hero Slides</div><div class="admin-tab" onclick="switchTab('collections')"><i class="fas fa-layer-group"></i> Collections</div><div class="admin-tab" onclick="switchTab('business')"><i class="fas fa-building"></i> Business Info</div><div class="admin-tab" id="reqTabBtn" onclick="switchTab('requests')"><i class="fas fa-inbox"></i> Requests <span class="tab-count" id="reqCount">0</span></div><div class="admin-tab" id="ticketTabBtn" onclick="switchTab(&quot;tickets&quot;)"><i class="fas fa-comments"></i> Messages <span class="tab-count" id="ticketCount">0</span></div></div>
 
 <div class="admin-body">
   <div id="tab-products" class="tab-panel active">
@@ -129,6 +131,7 @@
   <div id="tab-slides" class="tab-panel"><div class="page-header"><div><h2>Hero Slides</h2></div><button class="btn btn-blue" onclick="openAddSlide()"><i class="fas fa-plus"></i> Add Slide</button></div><div class="slides-list" id="slidesList"></div></div>
   <div id="tab-collections" class="tab-panel"><div class="page-header"><div><h2>Collections</h2></div></div><div class="collections-list" id="collectionsList"></div></div>
   <div id="tab-business" class="tab-panel"><div class="page-header"><div><h2>Business Information</h2></div></div><div class="form-grid" style="max-width:600px;"><div class="form-group full"><label>WhatsApp Number 1 (Primary)</label><input type="tel" id="whatsapp1"></div><div class="form-group full"><label>WhatsApp Number 2 (Secondary)</label><input type="tel" id="whatsapp2"></div><div class="form-group full"><label>Call/Orders Phone Number</label><input type="tel" id="phoneNumber"></div><div class="form-group full"><label>Designer Credit (Footer)</label><input type="text" id="designerCredit"></div><button class="btn btn-blue" onclick="saveBusinessInfo()"><i class="fas fa-save"></i> Save Business Info</button></div></div></div>
+  <div id="tab-tickets" class="tab-panel"><div class="page-header"><div><h2>Customer Messages</h2><p style="color:#777;font-size:13px">Website messages and replies. Replies are emailed to customers.</p></div><button class="btn btn-outline" onclick="refreshTickets()"><i class="fas fa-rotate"></i> Refresh</button></div><div class="req-list" id="ticketList"></div></div>
   <div id="tab-requests" class="tab-panel"><div class="page-header"><div><h2>Product Requests</h2><p style="color:#777;font-size:13px">Requests customers send from the store's "Request a Product" form.</p></div><button class="btn btn-outline" onclick="refreshRequests()"><i class="fas fa-rotate"></i> Refresh</button></div><label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px;color:#555"><input type="checkbox" id="emailOnStatus" checked> Email the customer when I change a status</label><div class="req-filters" id="reqFilters"></div><div class="req-list" id="reqList"></div></div>
 </div>
 
@@ -203,6 +206,7 @@
       window.deleteDoc = deleteDoc;
       window.setDoc = setDoc;
       await loadData();
+      await loadTickets();
     }
 
     async function loadData() {
@@ -631,6 +635,47 @@
       const i = document.getElementById('loginPassword'), b = document.getElementById('pwEye');
       const show = i.type === 'password'; i.type = show ? 'text' : 'password';
       b.innerHTML = `<i class="fas fa-eye${show ? '-slash' : ''}"></i>`; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    };
+
+
+    // Customer website messages
+    let allTickets = [];
+    async function loadTickets() {
+      try {
+        const snap = await getDocs(collection(db, 'tickets'));
+        allTickets = snap.docs.map(d => ({ _docId:d.id, ...d.data() })).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));
+        renderTickets();
+      } catch(e) { document.getElementById('ticketList').innerHTML = '<p class="req-empty">Could not load messages: '+esc(e.message)+'</p>'; }
+    }
+    window.refreshTickets = async function(){ await loadTickets(); showToast('Messages refreshed'); };
+    function renderTickets(){
+      const fresh=allTickets.filter(t=>!t.replies||!t.replies.length).length;
+      const badge=document.getElementById('ticketCount');badge.textContent=fresh;badge.style.display=fresh?'inline-block':'none';
+      const box=document.getElementById('ticketList');
+      if(!allTickets.length){box.innerHTML='<div class="req-empty"><i class="fas fa-comments" style="font-size:32px;margin-bottom:10px"></i><p>No customer messages yet.</p></div>';return;}
+      box.innerHTML=allTickets.map(t=>{
+        const when=t.createdAt?.toDate?t.createdAt.toDate().toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'';
+        const replies=(t.replies||[]).map(r=>'<div class="req-details"><b>'+esc(r.adminName)+' · '+esc(r.createdAt||'')+'</b><div style="margin-top:6px">'+esc(r.message)+'</div></div>').join('');
+        return '<article class="req-card" data-ticket-id="'+esc(t._docId)+'"><div class="req-head"><div><h3>'+esc(t.name)+'</h3><small>'+esc(when)+' · '+esc(t._docId)+'</small></div><span class="req-badge">'+esc(t.status||'open')+'</span></div>'+
+          '<div class="req-grid"><div><b>Phone</b>'+esc(t.phone)+'</div><div><b>Email</b>'+esc(t.email)+'</div></div>'+
+          '<div class="req-details">'+esc(t.message)+'</div>'+replies+
+          '<div class="form-grid" style="margin-top:12px"><div class="form-group"><label>Admin name *</label><input class="ticket-admin-name" maxlength="100" placeholder="Your name"></div><div class="form-group full"><label>Reply to customer *</label><textarea class="ticket-reply-message" rows="3" maxlength="5000" placeholder="Write your reply here…"></textarea></div></div>'+
+          '<div class="req-actions"><button class="btn btn-blue" onclick="replyToTicket(this)"><i class="fas fa-reply"></i> Send reply & email customer</button></div></article>';
+      }).join('');
+    }
+    window.replyToTicket=async function(btn){
+      const card=btn.closest('[data-ticket-id]'),id=card.dataset.ticketId;
+      const nameEl=card.querySelector('.ticket-admin-name'),msgEl=card.querySelector('.ticket-reply-message');
+      const adminName=nameEl.value.trim(),message=msgEl.value.trim();
+      if(!adminName||!message){showToast('Enter your name and a reply first','error');return;}
+      btn.disabled=true;btn.textContent='Sending…';
+      try{
+        const token=await window._adminAuth.currentUser.getIdToken();
+        const resp=await fetch('/api/reply-ticket',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({id,adminName,message})});
+        const data=await resp.json().catch(()=>({}));
+        if(!resp.ok)throw new Error(data.error||'Reply failed');
+        await loadTickets();showToast('Reply saved and customer emailed','success');
+      }catch(e){showToast('Could not send reply: '+e.message,'error');btn.disabled=false;btn.innerHTML='<i class="fas fa-reply"></i> Send reply & email customer';}
     };
 
     // ---------- Customer product requests ----------
