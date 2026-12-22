@@ -1151,26 +1151,35 @@
   startSavedTicketPolling();
   updateUnreadBadge();
   async function refreshActiveChat(){
-    if(!activeTicket||chatPollBusy)return;
+    const requestedTicket=activeTicket;
+    if(!requestedTicket||chatPollBusy)return;
     chatPollBusy=true;
     try{
-      const d=await api('read',activeTicket);
-      if(!d||!d.ticket||!Array.isArray(d.ticket.messages)){
-        throw new Error(d?.error||'The ticket service returned an empty conversation. Please retry in a moment.');
+      const d=await api('read',requestedTicket);
+      // Ignore a response if the customer navigated to another ticket while it loaded.
+      if(activeTicket!==requestedTicket)return;
+      const ticketData=d&&typeof d.ticket==='object'&&d.ticket!==null?d.ticket:{};
+      const messages=Array.isArray(ticketData.messages)?ticketData.messages:[];
+      if(!d||d.ok!==true||!ticketData.ticketNumber){
+        throw new Error(d?.error||'The ticket service returned an incomplete conversation.');
       }
-      const latest={...activeTicket,...d.ticket};
-      const before=JSON.stringify(activeTicket.messages||[]);
-      const after=JSON.stringify(d.ticket.messages);
+      const latest={...requestedTicket,...ticketData};
       activeTicket=latest;
-      if(before!==after||!document.getElementById('customerTicketChat').classList.contains('open'))renderChat(latest,d.ticket.messages);
-      document.getElementById('customerChatStatus').textContent='Status: '+(latest.status||'open')+' · Live updates on';
-      const messages=d.ticket.messages;
-      const list=saved().map(x=>x.ticketNumber===latest.ticketNumber?{...x,...latest,messages,preview:messages.slice(-1)[0]?.message||x.preview,status:latest.status}:x);
-      save(list);
-      // A conversation currently open on screen is considered read as new replies arrive.
-      markTicketRead(latest.ticketNumber,messages);
-    }catch(e){console.warn('Ticket live update:',e.message);const status=document.getElementById('customerChatStatus');if(status)status.textContent='Messages could not be refreshed. Retrying automatically…';}
-    finally{chatPollBusy=false;}
+      // Render the returned conversation immediately; local storage/unread bookkeeping
+      // must never prevent valid server messages from appearing on screen.
+      renderChat(latest,messages);
+      const status=document.getElementById('customerChatStatus');
+      if(status)status.textContent='Status: '+(latest.status||'open')+' · Live updates on';
+      try{
+        const list=saved().map(x=>x&&x.ticketNumber===latest.ticketNumber?{...x,...latest,messages,preview:messages[messages.length-1]?.message||x.preview,status:latest.status}:x);
+        save(list);
+        markTicketRead(latest.ticketNumber,messages);
+      }catch(storageError){console.warn('Ticket display succeeded, but local ticket state could not be updated:',storageError.message);}
+    }catch(e){
+      console.warn('Ticket live update:',e.message);
+      const status=document.getElementById('customerChatStatus');
+      if(status)status.textContent='Could not load messages: '+e.message+' · Retrying…';
+    }finally{chatPollBusy=false;}
   }
   async function openChat(t){
     activeTicket=t;
