@@ -484,7 +484,7 @@
   }
 
   window.initApp = function() {
-    renderHome();
+    window.__navBoot(true); renderHome(); window.__navBoot(false); if (location.hash) window.__route();
     initHeroSlider();
     updateCartBadge();
     updateBusinessUI();
@@ -893,6 +893,70 @@
       btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Request';
     };
   })();
+</script>
+
+<script>
+(function () {
+  // Overlays (cart, forms, modals) close with the browser Back button / swipe instead of leaving the site.
+  function makeOverlayHistory(list) {
+    let skip = false;
+    const items = list.filter(i => i.el).map(i => ({ ...i, was: i.el.classList.contains(i.cls), pushed: false }));
+    const isOpen = i => i.el.classList.contains(i.cls);
+    items.forEach(it => new MutationObserver(() => {
+      const now = isOpen(it);
+      if (now && !it.was) { history.pushState({ ov: 1 }, '', location.href); it.pushed = true; }
+      else if (!now && it.was && it.pushed) { it.pushed = false; skip = true; history.back(); }
+      it.was = now;
+    }).observe(it.el, { attributes: true, attributeFilter: ['class'] }));
+    return {
+      handlePop() {
+        if (skip) { skip = false; return true; }
+        let closed = false;
+        items.forEach(it => { if (isOpen(it)) { it.pushed = false; it.el.classList.remove(it.cls); it.was = false; closed = true; } });
+        return closed;
+      },
+      reset() { items.forEach(it => it.pushed = false); }
+    };
+  }
+
+  const OVH = makeOverlayHistory([
+    { el: document.getElementById('cartDrawer'), cls: 'open' },
+    { el: document.getElementById('rqOverlay'), cls: 'open' },
+    { el: document.getElementById('lightbox'), cls: 'active' }
+  ]);
+  let restoring = false;
+  const norm = h => (!h || h === '#' || h === '#/') ? '' : h;
+  const enc = encodeURIComponent;
+  function push(h) {
+    if (restoring || norm(location.hash) === norm(h)) return;
+    const url = h || (location.pathname + location.search);
+    if (history.state && history.state.ov) { history.replaceState(null, '', url); OVH.reset(); }
+    else history.pushState(null, '', url);
+  }
+  function wrap(name, hashFn) {
+    const orig = window[name];
+    window[name] = function () { const r = orig.apply(this, arguments); push(hashFn.apply(null, arguments)); return r; };
+  }
+  wrap('renderHome', () => '');
+  wrap('goToCollection', id => '#/collection/' + enc(id));
+  wrap('goToBrand', (cat, brand) => '#/brand/' + enc(cat) + '/' + enc(brand));
+  wrap('goToProduct', id => '#/product/' + enc(id));
+  wrap('globalSearch', () => '#/search/' + enc(document.getElementById('navSearch').value.trim().toLowerCase()));
+  function route() {
+    const parts = norm(location.hash).replace(/^#\//, '').split('/').map(decodeURIComponent);
+    restoring = true;
+    try {
+      if (parts[0] === 'collection' && parts[1]) goToCollection(parts[1]);
+      else if (parts[0] === 'brand' && parts[1] && parts[2]) goToBrand(parts[1], parts[2]);
+      else if (parts[0] === 'product' && parts[1]) goToProduct(parts[1]);
+      else if (parts[0] === 'search' && parts[1]) { document.getElementById('navSearch').value = parts[1]; globalSearch(); }
+      else renderHome();
+    } finally { restoring = false; }
+  }
+  window.__route = route;
+  window.__navBoot = v => { restoring = v; };
+  window.addEventListener('popstate', () => { if (OVH.handlePop()) return; route(); });
+})();
 </script>
 </body>
 </html>
