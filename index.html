@@ -1081,12 +1081,14 @@
   const UNREAD_BADGE=document.getElementById('supportUnreadBadge');
   let activeTicket=null;
   const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}};
+  // Older browser storage can contain null/invalid ticket entries. Ignore them so a
+  // single damaged local entry cannot break every conversation's unread/chat refresh.
+  const saved=()=>{try{const value=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(value)?value.filter(t=>t&&typeof t==='object'&&!Array.isArray(t)&&typeof t.ticketNumber==='string'):[]}catch{return []}};
   const save=list=>localStorage.setItem(KEY,JSON.stringify(list));
   const messageSignature=m=>String(m?.id||'')+'|'+String(m?.createdAt||'')+'|'+String(m?.message||'');
-  function unreadForTicket(t){const admins=(t.messages||[]).filter(m=>m.sender==='admin');if(!admins.length)return 0;const marker=t.lastReadAdminSignature||'';if(!marker)return admins.length;const index=admins.findIndex(m=>messageSignature(m)===marker);return index<0?admins.length:Math.max(0,admins.length-index-1);}
+  function unreadForTicket(t){if(!t||typeof t!=='object')return 0;const admins=(Array.isArray(t.messages)?t.messages:[]).filter(m=>m&&m.sender==='admin');if(!admins.length)return 0;const marker=t.lastReadAdminSignature||'';if(!marker)return admins.length;const index=admins.findIndex(m=>messageSignature(m)===marker);return index<0?admins.length:Math.max(0,admins.length-index-1);}
   function updateUnreadBadge(){const total=saved().reduce((n,t)=>n+unreadForTicket(t),0);if(UNREAD_BADGE){UNREAD_BADGE.textContent=total>99?'99+':String(total);UNREAD_BADGE.hidden=total===0;UNREAD_BADGE.setAttribute('aria-label',total+' unread '+(total===1?'message':'messages'));}launcher.setAttribute('aria-label',total+' unread messages. Message us');}
-  function markTicketRead(ticketNumber,messages){const admins=(messages||[]).filter(m=>m.sender==='admin');if(!admins.length)return;const marker=messageSignature(admins[admins.length-1]);const list=saved().map(t=>t.ticketNumber===ticketNumber?{...t,lastReadAdminSignature:marker,messages:messages}:t);save(list);updateUnreadBadge();}
+  function markTicketRead(ticketNumber,messages){const admins=(Array.isArray(messages)?messages:[]).filter(m=>m&&m.sender==='admin');if(!admins.length)return;const marker=messageSignature(admins[admins.length-1]);const list=saved().map(t=>t.ticketNumber===ticketNumber?{...t,lastReadAdminSignature:marker,messages:messages}:t);save(list);updateUnreadBadge();}
   function show(open){panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));if(open){renderSavedTickets();startSavedTicketPolling();}else if(savedPollTimer){clearInterval(savedPollTimer);savedPollTimer=null;}}
   launcher.addEventListener('click',()=>show(!panel.classList.contains('open')));
   close.addEventListener('click',()=>show(false));
