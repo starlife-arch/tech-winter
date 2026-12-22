@@ -28,6 +28,6 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, emailed: true });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ error: /Brevo/.test(String(e.message)) ? 'Brevo refused the email. Check the API key and that the sender is verified in Brevo.' : 'Could not send email' });
+    return res.status(500).json({ error: /^Brevo/.test(String(e.message)) ? 'Brevo says: ' + (() => { const m = String(e.message).match(/"message"\s*:\s*"([^"]+)"/); return m ? m[1] : String(e.message).slice(0, 200); })() : 'Could not send email' });
   }
 };
