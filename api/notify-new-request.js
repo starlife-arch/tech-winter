@@ -1,4 +1,4 @@
-const { admin, db, sendEmail, customerEmail, adminNewEmail } = require('./_lib');
+const { admin, db, sendEmail, customerEmail, adminNewEmail, adminEmails } = require('./_lib');
 
 // Public endpoint, called by the store right after a request is saved.
 // It trusts only the request id: recipients come from the saved document, and each request can notify once.
@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
     });
     if (!claimed) return res.status(200).json({ ok: true, skipped: true });
     const jobs = [];
-    if (process.env.ADMIN_NOTIFY_EMAIL) jobs.push(sendEmail({ to: process.env.ADMIN_NOTIFY_EMAIL, ...adminNewEmail(claimed, id) }));
+    for (const to of adminEmails()) jobs.push(sendEmail({ to, ...adminNewEmail(claimed, id) }));
     if (claimed.email) jobs.push(sendEmail({ to: claimed.email, toName: claimed.name, ...customerEmail(claimed, 'new') }));
     const results = await Promise.allSettled(jobs);
     results.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason));
