@@ -11,7 +11,7 @@ module.exports = async (req,res) => {
     const snap=await store.collection('tickets').get();
     const docs=snap.docs.filter(d=>{
       const x=d.data(), email=String(x.email||'').toLowerCase(), name=String(x.name||'').toLowerCase(), msg=String(x.message||'').toLowerCase(), phone=String(x.phone||'').replace(/\\D/g,'');
-      return !(x.isDemo===true||x.isMock===true||x.mock===true||x.source==='mock'||email.endsWith('@example.com')||email.endsWith('@example.test')||email.endsWith('@test.com')||/^(demo|sample|test customer|john doe|jane doe)$/.test(name)||/^(this is a test|sample message|demo message|test message)$/.test(msg)||/^0{8,}$/.test(phone));
+      return !(x.isDemo===true||x.isMock===true||x.mock===true||x.source==='mock'||!x.name||!x.email||!x.phone||!x.message||email.endsWith('@example.com')||email.endsWith('@example.test')||email.endsWith('@test.com')||email.endsWith('.invalid')||/^(demo|sample|test customer|john doe|jane doe)$/.test(name)||/^(this is a test|sample message|demo message|test message)$/.test(msg)||/^0{8,}$/.test(phone));
     });
     let counterRef=store.collection('system').doc('ticketCounter');
     let counterSnap=await counterRef.get(), next=Number(counterSnap.exists?counterSnap.data().nextNumber||1:1);
@@ -22,7 +22,7 @@ module.exports = async (req,res) => {
       await d.ref.update({ticketNumber}); assigned.set(d.id,ticketNumber);
     }
     if(legacy.length) await counterRef.set({nextNumber:next,updatedAt:admin.firestore.FieldValue.serverTimestamp()},{merge:true});
-    const results=docs.map(d=>({id:d.id,...d.data(),...(assigned.has(d.id)?{ticketNumber:assigned.get(d.id)}:{})})).sort((a,b)=>String(b.ticketNumber||'').localeCompare(String(a.ticketNumber||'')));
+    const results=docs.map(d=>({...d.data(),id:d.id,...(assigned.has(d.id)?{ticketNumber:assigned.get(d.id)}:{})})).sort((a,b)=>String(b.ticketNumber||'').localeCompare(String(a.ticketNumber||'')));
     return res.status(200).json({ok:true,tickets:results});
   } catch(e) { console.error(e); return res.status(500).json({error:'Could not load support tickets'}); }
 };
