@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://winterfell.co.ke/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://winterfell.co.ke/contact-location-juja.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://winterfell.co.ke/laptop-repair-juja.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://winterfell.co.ke/phone-repair-juja.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://winterfell.co.ke/software-installation-juja.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://winterfell.co.ke/about-derick</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://winterfell.co.ke/terms</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://winterfell.co.ke/privacy</loc><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://winterfell.co.ke/contact-location-juja</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://winterfell.co.ke/laptop-repair-juja</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://winterfell.co.ke/phone-repair-juja</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://winterfell.co.ke/software-installation-juja</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
