@@ -551,7 +551,7 @@
         if(!data.images) data.images = [];
         return { id: d.id, ...data };
       });
-      window.allCollections = collectionsSnap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b) => (a.order||0) - (b.order||0));
+      window.allCollections = collectionsSnap.docs.map(d => { const data = d.data() || {}; return { ...data, id: data.id || d.id, _docId: d.id }; }).sort((a,b) => (a.order||0) - (b.order||0));
       window.allSlides = slidesSnap.docs.map(d => ({ ...d.data(), _order: d.data().order || 0 })).sort((a,b)=>a._order-b._order);
       window.businessInfo = businessSnap.data() || { whatsapp1: '+254795323615', whatsapp2: '', phoneNumber: '+254117744100', designerCredit: 'Designed with ❤️ by Kelvin | +254106624924' };
       document.getElementById('loadingScreen').style.display = 'none';
@@ -1346,12 +1346,12 @@
     const productId=idFromPath(location.pathname,'products');
     if (productId) {
       const product=(window.allProducts||[]).find(p=>String(p.id)===productId);
-      if (product) { window.goToProduct(product.id); history.replaceState(history.state,'',window.productUrl(product)); updateProductSEO(product); return true; }
+      if (product) { const boot = window.__navBoot; if (typeof boot === 'function') boot(true); try { window.goToProduct(product.id); } finally { if (typeof boot === 'function') boot(false); } history.replaceState(history.state,'',window.productUrl(product)); updateProductSEO(product); return true; }
     }
     const categoryId=idFromPath(location.pathname,'categories');
     if (categoryId) {
       const category=(window.allCollections||[]).find(c=>String(c.id)===categoryId);
-      if (category) { window.goToCollection(category.id); history.replaceState(history.state,'',window.categoryUrl(category)); updateCategorySEO(category); return true; }
+      if (category) { const boot = window.__navBoot; if (typeof boot === 'function') boot(true); try { window.goToCollection(category.id); } finally { if (typeof boot === 'function') boot(false); } history.replaceState(history.state,'',window.categoryUrl(category)); updateCategorySEO(category); return true; }
     }
     if (location.pathname==='/' || location.pathname==='/index.html') updateHomeSEO();
     return false;
