@@ -551,7 +551,7 @@
         if(!data.images) data.images = [];
         return { id: d.id, ...data };
       });
-      window.allCollections = collectionsSnap.docs.map(d => ({ ...d.data() })).sort((a,b) => (a.order||0) - (b.order||0));
+      window.allCollections = collectionsSnap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b) => (a.order||0) - (b.order||0));
       window.allSlides = slidesSnap.docs.map(d => ({ ...d.data(), _order: d.data().order || 0 })).sort((a,b)=>a._order-b._order);
       window.businessInfo = businessSnap.data() || { whatsapp1: '+254795323615', whatsapp2: '', phoneNumber: '+254117744100', designerCredit: 'Designed with ❤️ by Kelvin | +254106624924' };
       document.getElementById('loadingScreen').style.display = 'none';
