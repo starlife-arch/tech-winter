@@ -1,9 +1,10 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": { "api/page.js": { "includeFiles": "index.html" } },
   "rewrites": [
-    { "source": "/products/:slug", "destination": "/" },
-    { "source": "/categories/:slug", "destination": "/" },
+    { "source": "/products/:slug", "destination": "/api/page?kind=products&slug=:slug" },
+    { "source": "/categories/:slug", "destination": "/api/page?kind=categories&slug=:slug" },
     { "source": "/sitemap-products.xml", "destination": "/api/sitemap-products" }
   ]
 }

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /api/
 
-Sitemap: https://winterfell.co.ke/sitemap.xml
+Sitemap: https://www.winterfell.co.ke/sitemap.xml
