@@ -1,6 +1,6 @@
 const { db } = require('./_lib');
 
-const SITE = 'https://winterfell.co.ke';
+const SITE = (process.env.SITE_URL || 'https://www.winterfell.co.ke').replace(/\/$/, '');
 const escapeXml = value => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
 }[c]));
