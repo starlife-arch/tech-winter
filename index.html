@@ -551,7 +551,7 @@
         if(!data.images) data.images = [];
         return { id: d.id, ...data };
       });
-      window.allCollections = collectionsSnap.docs.map(d => ({ ...d.data() })).sort((a,b) => (a.order||0) - (b.order||0));
+      window.allCollections = collectionsSnap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a,b) => (a.order||0) - (b.order||0));
       window.allSlides = slidesSnap.docs.map(d => ({ ...d.data(), _order: d.data().order || 0 })).sort((a,b)=>a._order-b._order);
       window.businessInfo = businessSnap.data() || { whatsapp1: '+254795323615', whatsapp2: '', phoneNumber: '+254117744100', designerCredit: 'Designed with ❤️ by Kelvin | +254106624924' };
       document.getElementById('loadingScreen').style.display = 'none';
@@ -663,7 +663,7 @@
   function goHome() { renderHome(); }
   function renderHome() { hideAllViews(); document.getElementById('homeView').classList.remove('hidden'); renderCollections(); currentView='home'; window.scrollTo({top:0,behavior:'smooth'}); }
   function hideAllViews() { ['homeView','collectionView','brandView','productView','searchView'].forEach(id=>document.getElementById(id).classList.add('hidden')); }
-  function renderCollections() { const grid = document.getElementById('collectionsGrid'); grid.innerHTML = window.allCollections.map(col=>`<div class="collection-card" onclick="goToCollection('${col.id}')"><img src="${col.image}"><div class="collection-overlay">${col.name}</div></div>`).join(''); }
+  function renderCollections() { const grid = document.getElementById('collectionsGrid'); grid.innerHTML = window.allCollections.map(col=>`<div class="collection-card" onclick="goToCollection('${col.id}')"><img src="${col.image}"><div class="collection-overlay"><a href="${window.categoryUrl(col)}" onclick="event.preventDefault();event.stopPropagation();goToCollection('${col.id}')" style="color:inherit;text-decoration:none">${col.name}</a></div></div>`).join(''); }
   
   // Updated goToCollection to display brand logos
   function goToCollection(catId) {
@@ -739,7 +739,7 @@
       let displayPrice;
       if(p.variants?.length) displayPrice = `From KES ${Math.min(...p.variants.map(v=>v.price)).toLocaleString()}`;
       else displayPrice = `KES ${(p.price||0).toLocaleString()}`;
-      return `<div class="product-card" onclick="goToProduct('${p.id}')"><div class="product-image"><img src="${p.images?.[0]||p.image||''}"></div><div class="product-info"><div class="product-brand">${p.brand}</div><div class="product-name">${p.name}</div><div class="product-price">${displayPrice}</div><div class="product-colors">${(p.colors||[]).slice(0,3).map(c=>`<div class="color-dot" style="background:${getColorCode(c)}" title="${c}"></div>`).join('')}</div><div class="product-actions"><button class="btn-primary" onclick="addToCart('${p.id}'); event.stopPropagation();">Add to Cart</button></div></div></div>`;
+      return `<div class="product-card" onclick="goToProduct('${p.id}')"><div class="product-image"><img src="${p.images?.[0]||p.image||''}"></div><div class="product-info"><div class="product-brand">${p.brand}</div><div class="product-name"><a href="${window.productUrl(p)}" onclick="event.preventDefault();event.stopPropagation();goToProduct('${p.id}')" style="color:inherit;text-decoration:none">${p.name}</a></div><div class="product-price">${displayPrice}</div><div class="product-colors">${(p.colors||[]).slice(0,3).map(c=>`<div class="color-dot" style="background:${getColorCode(c)}" title="${c}"></div>`).join('')}</div><div class="product-actions"><button class="btn-primary" onclick="addToCart('${p.id}'); event.stopPropagation();">Add to Cart</button></div></div></div>`;
     }).join('');
   }
   function goToProduct(productId) {
@@ -1269,6 +1269,111 @@
   });
   const params=new URLSearchParams(location.search),ticketNumber=params.get('ticket'),accessToken=params.get('key');
   if(ticketNumber&&accessToken){const ticket={ticketNumber,accessToken,createdLabel:'Opened from email',preview:'Secure ticket conversation'};save([...saved().filter(x=>x.ticketNumber!==ticketNumber),ticket]);show(true);selectTab('messages');openChat(ticket);history.replaceState(history.state,'',location.pathname+location.hash);}
+})();
+</script>
+
+
+<script>
+(function () {
+  const ORIGIN = 'https://winterfell.co.ke';
+  const slugify = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item';
+  const pathFor = (kind, item) => '/' + kind + '/' + slugify(item.name) + '--' + encodeURIComponent(String(item.id));
+  window.productUrl = product => pathFor('products', product);
+  window.categoryUrl = category => pathFor('categories', category);
+  const ensureMeta = (selector, attrs, content) => {
+    let node = document.head.querySelector(selector);
+    if (!node) { node = document.createElement('meta'); Object.entries(attrs).forEach(([k,v]) => node.setAttribute(k,v)); document.head.appendChild(node); }
+    node.setAttribute('content', content);
+  };
+  function setSEO({title, description, url, image, type='website', jsonLd}) {
+    document.title = title;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+    canonical.href = url;
+    ensureMeta('meta[name="description"]', {name:'description'}, description);
+    ensureMeta('meta[property="og:type"]', {'property':'og:type'}, type);
+    ensureMeta('meta[property="og:title"]', {'property':'og:title'}, title);
+    ensureMeta('meta[property="og:description"]', {'property':'og:description'}, description);
+    ensureMeta('meta[property="og:url"]', {'property':'og:url'}, url);
+    if (image) ensureMeta('meta[property="og:image"]', {'property':'og:image'}, image);
+    ensureMeta('meta[name="twitter:card"]', {name:'twitter:card'}, image ? 'summary_large_image' : 'summary');
+    ensureMeta('meta[name="twitter:title"]', {name:'twitter:title'}, title);
+    ensureMeta('meta[name="twitter:description"]', {name:'twitter:description'}, description);
+    let script = document.getElementById('dynamicSeoJsonLd');
+    if (!script) { script = document.createElement('script'); script.id='dynamicSeoJsonLd'; script.type='application/ld+json'; document.head.appendChild(script); }
+    script.textContent = JSON.stringify(jsonLd);
+  }
+  const text = value => String(value == null ? '' : value).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+  function updateProductSEO(product) {
+    if (!product) return;
+    const name = text(product.name) || 'Product';
+    const brand = text(product.brand);
+    const description = (text(product.description) || (name + (brand ? ' by ' + brand : '') + ' at Winterfell Technologies in Juja, Kenya. Contact us to confirm current price and availability.')).slice(0, 300);
+    const url = ORIGIN + window.productUrl(product);
+    const images = Array.isArray(product.images) && product.images.length ? product.images : (product.image ? [product.image] : []);
+    const prices = (Array.isArray(product.variants) ? product.variants.map(v => Number(v.price)).filter(v => Number.isFinite(v) && v > 0) : []);
+    const basePrice = Number(product.price);
+    if (Number.isFinite(basePrice) && basePrice > 0) prices.push(basePrice);
+    const lowestPrice = prices.length ? Math.min(...prices) : null;
+    const schema = {'@context':'https://schema.org','@type':'Product','name':name,'description':description,'url':url};
+    if (images.length) schema.image = images;
+    if (brand) schema.brand = {'@type':'Brand','name':brand};
+    if (lowestPrice !== null) schema.offers = {'@type':'Offer','url':url,'priceCurrency':'KES','price':lowestPrice};
+    setSEO({title:name + (brand ? ' | ' + brand : '') + ' in Juja, Kenya | Winterfell Technologies',description,url,image:images[0],type:'product',jsonLd:schema});
+  }
+  function updateCategorySEO(category) {
+    if (!category) return;
+    const name = text(category.name) || 'Products';
+    const description = ('Browse ' + name + ' at Winterfell Technologies in Juja, Kenya. View products and contact us to confirm current prices and availability.').slice(0, 300);
+    const url = ORIGIN + window.categoryUrl(category);
+    const products = (window.allProducts || []).filter(p => p.category === category.id);
+    const schema = {'@context':'https://schema.org','@type':'CollectionPage','name':name + ' | Winterfell Technologies','description':description,'url':url};
+    if (products.length) schema.mainEntity = {'@type':'ItemList','itemListElement':products.slice(0,100).map((p,i)=>({'@type':'ListItem','position':i+1,'name':text(p.name),'url':ORIGIN+window.productUrl(p)}))};
+    setSEO({title:name + ' in Juja, Kenya | Winterfell Technologies',description,url,jsonLd:schema});
+  }
+  function updateHomeSEO() {
+    setSEO({title:'Winterfell Technologies | Phones, Laptops & Repairs in Juja, Kenya',description:'Shop phones, laptops and accessories at Winterfell Technologies, Friends Corner Building, Juja Town. Ask us about laptop repairs, phone repairs and software installation.',url:ORIGIN+'/',jsonLd:{'@context':'https://schema.org','@type':'WebSite','name':'Winterfell Technologies','url':ORIGIN+'/'}});
+  }
+  function idFromPath(pathname, kind) {
+    const prefix='/' + kind + '/';
+    if (!pathname.startsWith(prefix)) return null;
+    const raw=pathname.slice(prefix.length).split('/')[0];
+    const split=raw.lastIndexOf('--');
+    if (split < 1 || split === raw.length-2) return null;
+    try { return decodeURIComponent(raw.slice(split+2)); } catch { return null; }
+  }
+  function routeFromPath() {
+    const productId=idFromPath(location.pathname,'products');
+    if (productId) {
+      const product=(window.allProducts||[]).find(p=>String(p.id)===productId);
+      if (product) { window.goToProduct(product.id); history.replaceState(history.state,'',window.productUrl(product)); updateProductSEO(product); return true; }
+    }
+    const categoryId=idFromPath(location.pathname,'categories');
+    if (categoryId) {
+      const category=(window.allCollections||[]).find(c=>String(c.id)===categoryId);
+      if (category) { window.goToCollection(category.id); history.replaceState(history.state,'',window.categoryUrl(category)); updateCategorySEO(category); return true; }
+    }
+    if (location.pathname==='/' || location.pathname==='/index.html') updateHomeSEO();
+    return false;
+  }
+  function wrapNavigation(name, after) {
+    const original=window[name];
+    if (typeof original!=='function') return;
+    window[name]=function(...args) { const result=original.apply(this,args); after(...args); return result; };
+  }
+  wrapNavigation('goToProduct', id => {
+    const p=(window.allProducts||[]).find(x=>String(x.id)===String(id));
+    if (p) { history.replaceState(history.state,'',window.productUrl(p)); updateProductSEO(p); }
+  });
+  wrapNavigation('goToCollection', id => {
+    const c=(window.allCollections||[]).find(x=>String(x.id)===String(id));
+    if (c) { history.replaceState(history.state,'',window.categoryUrl(c)); updateCategorySEO(c); }
+  });
+  wrapNavigation('goHome', () => { history.replaceState(history.state,'', '/'); updateHomeSEO(); });
+  const originalInit=window.initApp;
+  if (typeof originalInit==='function') window.initApp=function(){ const result=originalInit.apply(this,arguments); routeFromPath(); return result; };
+  window.addEventListener('popstate', routeFromPath);
+  window.addEventListener('DOMContentLoaded', routeFromPath);
 })();
 </script>
 
