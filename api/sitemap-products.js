@@ -30,11 +30,11 @@ module.exports = async (req, res) => {
     const urls = [];
     categoriesSnap.docs.forEach(doc => {
       const category = doc.data() || {};
-      if (category.name) urls.push(urlFor('categories', doc.id, category.name));
+      if (category.name) urls.push(urlFor('categories', category.id || doc.id, category.name));
     });
     productsSnap.docs.forEach(doc => {
       const product = doc.data() || {};
-      if (product.name) urls.push(urlFor('products', doc.id, product.name));
+      if (product.name) urls.push(urlFor('products', product.id || doc.id, product.name));
     });
 
     const body = '<?xml version="1.0" encoding="UTF-8"?>\n' +
