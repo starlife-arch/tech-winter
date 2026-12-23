@@ -1,9 +1,10 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/products/:slug", "destination": "/index.html" },
-    { "source": "/categories/:slug", "destination": "/index.html" },
+    { "source": "/products/:slug*", "destination": "/index.html" },
+    { "source": "/categories/:slug*", "destination": "/index.html" },
     { "source": "/sitemap-products.xml", "destination": "/api/sitemap-products" }
   ]
 }
